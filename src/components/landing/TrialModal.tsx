@@ -237,8 +237,8 @@ export function TrialModal({ isOpen, onClose, initialPlan = 'Profissional' }: Tr
         plan_id: normalizedPlan,
         status: 'novo',
         notes: isBuy
-          ? `[COMPRA DIRETA] Pagamento: ${paymentMethod.toUpperCase()} (${paymentMethod === 'cartao' ? `12x de R$ ${lifetimeSettings.price_installments}` : `R$ ${lifetimeSettings.price_cash} à vista`}) • Senha: ${password} • CPF/CNPJ: ${documentCpfCnpj || 'Não informado'} • Data: ${new Date().toLocaleString('pt-BR')}`
-          : `[TESTE 3 DIAS] Senha: ${password} • Aceite formal dos Termos v2.4 registrado em ${new Date().toLocaleString('pt-BR')}`,
+          ? `[COMPRA DIRETA] Pagamento: ${paymentMethod.toUpperCase()} (${paymentMethod === 'cartao' ? `12x de R$ ${lifetimeSettings.price_installments}` : `R$ ${lifetimeSettings.price_cash} à vista`}) • CPF/CNPJ: ${documentCpfCnpj || 'Não informado'} • Data: ${new Date().toLocaleString('pt-BR')}`
+          : `[TESTE 3 DIAS] Aceite formal dos Termos v2.4 registrado em ${new Date().toLocaleString('pt-BR')}`,
       })
     } catch (err) {
       console.warn('Erro ao salvar lead no Supabase:', err)
@@ -331,7 +331,7 @@ export function TrialModal({ isOpen, onClose, initialPlan = 'Profissional' }: Tr
         portfolio_size: portfolioSize,
         plan_id: 'lifetime',
         status: 'novo',
-        notes: `[PAGAMENTO CARTÃO PROCESSADO NO ASAAS] ID: ${asaasRes.payment?.id || 'N/A'} • ${selectedInstallments}x de R$ ${installmentValue} • Titular: ${cardHolder.toUpperCase()} • Cartão final: ${cardNumber.slice(-4)} • Senha: ${password} • Em ${new Date().toLocaleString('pt-BR')}`,
+        notes: `[PAGAMENTO CARTÃO PROCESSADO NO ASAAS] ID: ${asaasRes.payment?.id || 'N/A'} • ${selectedInstallments}x de R$ ${installmentValue} • Titular: ${cardHolder.toUpperCase()} • Cartão final: ${cardNumber.slice(-4)} • Em ${new Date().toLocaleString('pt-BR')}`,
       })
 
       setCardPaymentSuccess(true)
