@@ -1,5 +1,5 @@
 // Domus PWA Service Worker
-const CACHE_NAME = 'domus-cache-v3';
+const CACHE_NAME = 'domus-cache-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -13,25 +13,25 @@ const CORE_ASSETS = [
   '/pwa-maskable-512x512.png'
 ];
 
-// Permitir que a página principal force a atualização imediata do SW
+// Permitir que a pÃ¡gina principal force a atualizaÃ§Ã£o imediata do SW
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-// Instalação do Service Worker
+// InstalaÃ§Ã£o do Service Worker
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(CORE_ASSETS).catch((err) => {
-        console.warn('[SW] Falha ao pré-carregar alguns assets core:', err);
+        console.warn('[SW] Falha ao prÃ©-carregar alguns assets core:', err);
       });
     }).then(() => self.skipWaiting())
   );
 });
 
-// Ativação e limpeza de caches antigos
+// AtivaÃ§Ã£o e limpeza de caches antigos
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
@@ -47,12 +47,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Interceptação de requisições
+// InterceptaÃ§Ã£o de requisiÃ§Ãµes
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Ignorar requisições que não sejam GET
+  // Ignorar requisiÃ§Ãµes que nÃ£o sejam GET
   if (request.method !== 'GET') {
     return;
   }
@@ -68,7 +68,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Requisições de Navegação (HTML): Network-First com fallback para cache
+  // RequisiÃ§Ãµes de NavegaÃ§Ã£o (HTML): Network-First com fallback para cache
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -91,29 +91,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Assets de código (.js, .css, /assets/): Network-First para garantir que novas versões nunca fiquem presas em cache antigo
+  // Assets de cÃ³digo (.js, .css, /assets/): Network-First para garantir que novas versÃµes nunca fiquem presas em cache antigo
   if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || url.pathname.startsWith('/assets/')) {
     event.respondWith(
       fetch(request)
         .then((response) => {
           const ct = response.headers.get('content-type') || '';
-          // Se o servidor respondeu com text/html para um .js (ex: 404 reescrito para index.html), NÃO salva no cache
+          // Se o servidor respondeu com text/html para um .js (ex: 404 reescrito para index.html), NÃƒO salva no cache
           if (response.status === 200 && !ct.includes('text/html')) {
             const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            return response;
           }
-          return response;
+          // Se nÃ£o for 200 OK (ex: 404 durante deploy), tenta cache; se nÃ£o houver, retorna 503 explÃ­cito
+          // para nÃ£o enviar HTML como JS (que falha silenciosamente e deixa tela em branco)
+          return caches.match(request).then((cached) => {
+            if (cached) return cached;
+            return new Response('Asset temporariamente indisponÃ­vel', { status: 503, statusText: 'Service Unavailable' });
+          });
         })
         .catch(async () => {
           const cached = await caches.match(request);
           if (cached) return cached;
-          return new Response('Asset indisponível offline', { status: 503, statusText: 'Offline' });
+          return new Response('Asset indisponÃ­vel offline', { status: 503, statusText: 'Offline' });
         })
     );
     return;
   }
 
-  // Mídia e Fontes (.woff2, .png, .svg, .webp): Cache-First com fallback para rede
+  // MÃ­dia e Fontes (.woff2, .png, .svg, .webp): Cache-First com fallback para rede
   if (
     url.pathname.endsWith('.woff2') ||
     url.pathname.endsWith('.png') ||
