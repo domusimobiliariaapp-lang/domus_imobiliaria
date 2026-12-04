@@ -199,6 +199,7 @@ function AppRoutes() {
 
         {/* Public login routes */}
         <Route path="/login" element={<LoginAdmin />} />
+        <Route path="/entrar" element={<Navigate to="/login" replace />} />
         <Route path="/portal/login" element={<PortalLoginRoute />} />
         {/* O portal identifica o cliente por CPF/telefone, o que não é único entre
             imobiliárias. O slug diz de quem é a carteira que está entrando. */}

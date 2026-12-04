@@ -20,6 +20,14 @@ export function LoginAdmin() {
   const { signIn } = useAuth()
   const navigate = useNavigate()
 
+  function mapAuthError(msg: string): string {
+    if (msg.includes('Invalid login credentials')) return 'E-mail ou senha incorretos. Verifique e tente novamente.'
+    if (msg.includes('Email not confirmed')) return 'Confirme o seu e-mail antes de entrar.'
+    if (msg.includes('Too many requests')) return 'Muitas tentativas. Aguarde alguns minutos.'
+    if (msg.includes('User not found')) return 'Nenhuma conta encontrada com esse e-mail.'
+    return 'Erro ao entrar. Tente novamente em instantes.'
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -27,7 +35,7 @@ export function LoginAdmin() {
 
     const { error } = await signIn(email, password)
     if (error) {
-      setError(error.message)
+      setError(mapAuthError(error.message))
       setLoading(false)
     } else {
       setSuccess(true)
@@ -145,6 +153,7 @@ export function LoginAdmin() {
                   placeholder="seu@imobiliaria.com.br"
                   disabled={loading}
                   autoComplete="email"
+                  maxLength={100}
                   className="w-full bg-transparent text-sm text-[#17323D] dark:text-white placeholder:text-[#8D8A82] dark:placeholder:text-[#6A7F88] focus:outline-none font-medium"
                 />
               </div>
@@ -166,6 +175,7 @@ export function LoginAdmin() {
                   placeholder="••••••••"
                   disabled={loading}
                   autoComplete="current-password"
+                  maxLength={128}
                   className="w-full bg-transparent text-sm text-[#17323D] dark:text-white placeholder:text-[#8D8A82] dark:placeholder:text-[#6A7F88] focus:outline-none font-medium"
                 />
                 <button
@@ -190,6 +200,12 @@ export function LoginAdmin() {
                 />
                 Lembrar neste navegador
               </label>
+              <a
+                href="/recuperar-senha"
+                className="text-[#AD7B3B] hover:text-[#8C6027] font-semibold transition-colors"
+              >
+                Esqueceu a senha?
+              </a>
             </div>
 
             {/* Botão de Entrar com Alto Destaque */}
