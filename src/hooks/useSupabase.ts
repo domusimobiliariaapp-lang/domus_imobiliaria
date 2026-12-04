@@ -81,6 +81,9 @@ export function useDashboardStats(): UseQueryResult<DashboardStats> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) {
+      return { data: { total_properties: 0, available_properties: 0, rented_properties: 0, sold_properties: 0, total_leases: 0, active_leases: 0, total_sales: 0, pending_payments: 0, total_pending_amount: 0, total_collected: 0 }, error: null }
+    }
     const [properties, leases, sales, payments] = await Promise.all([
       supabase.from('properties').select('*').eq('org_id', orgId),
       supabase.from('leases').select('*').eq('org_id', orgId),
@@ -121,6 +124,7 @@ export function useProperties(): UseQueryResult<Property[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('properties')
       .select('*')
@@ -150,6 +154,7 @@ export function useLeases(): UseQueryResult<Lease[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('leases')
       .select('*')
@@ -164,6 +169,7 @@ export function useSales(): UseQueryResult<Sale[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('sales')
       .select('*')
@@ -178,6 +184,7 @@ export function usePayments(): UseQueryResult<Payment[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('payments')
       .select('*')
@@ -203,6 +210,7 @@ export function useDocuments(): UseQueryResult<Document[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('documents')
       .select('*')
@@ -217,6 +225,7 @@ export function useProfiles(): UseQueryResult<Profile[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -251,6 +260,7 @@ export function useLeaseHistory(): UseQueryResult<LeaseHistory[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('lease_history')
       .select('*')
@@ -265,6 +275,7 @@ export function useCrmLeads(): UseQueryResult<CrmLead[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('crm_leads')
       .select('*')
@@ -279,7 +290,7 @@ export function useCrmInteractions(leadId?: string | null): UseQueryResult<CrmIn
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
-    if (!leadId) return { data: [], error: null }
+    if (!leadId || !orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('crm_interactions')
       .select('*')
@@ -295,6 +306,7 @@ export function usePropertyInspections(): UseQueryResult<PropertyInspection[]> {
   const orgId = profile?.org_id ?? null
 
   return useQuery(async () => {
+    if (!orgId) return { data: [], error: null }
     const { data, error } = await supabase
       .from('property_inspections')
       .select('*')
