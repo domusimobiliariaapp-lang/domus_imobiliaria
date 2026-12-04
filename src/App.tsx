@@ -10,6 +10,8 @@ import { PortalLayout } from '@/components/layout/PortalLayout'
 // Páginas essenciais importadas diretamente para imunizar contra falhas de carregamento dinâmico
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginAdmin } from '@/pages/LoginAdmin'
+import { RecuperarSenha } from '@/pages/RecuperarSenha'
+import { NotFound } from '@/pages/NotFound'
 import { LoginPortal } from '@/pages/LoginPortal'
 import { DashboardAdmin } from '@/pages/DashboardAdmin'
 import { PropertiesAdmin } from '@/pages/PropertiesAdmin'
@@ -200,6 +202,7 @@ function AppRoutes() {
         {/* Public login routes */}
         <Route path="/login" element={<LoginAdmin />} />
         <Route path="/entrar" element={<Navigate to="/login" replace />} />
+        <Route path="/recuperar-senha" element={<RecuperarSenha />} />
         <Route path="/portal/login" element={<PortalLoginRoute />} />
         {/* O portal identifica o cliente por CPF/telefone, o que não é único entre
             imobiliárias. O slug diz de quem é a carteira que está entrando. */}
@@ -317,6 +320,9 @@ function AppRoutes() {
         {/* Links antigos, sem o slug, ainda divulgadas pela Domus. */}
         <Route path="/imoveis" element={<Navigate to="/domus/imoveis" replace />} />
         <Route path="/imovel/:id" element={<LegacyPropertyRedirect />} />
+
+        {/* 404 - rota não encontrada */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   )
