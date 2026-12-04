@@ -18,6 +18,7 @@ import {
   Share2
 } from 'lucide-react'
 import { supabase } from '@/integrations/supabase/client'
+import { useToast } from '@/components/ui/toast'
 import type { Lease, LeaseSigner } from '@/types'
 
 interface DigitalSignatureModalProps {
@@ -34,6 +35,7 @@ export function DigitalSignatureModal({
   onContractUpdated,
 }: DigitalSignatureModalProps) {
   const [loading, setLoading] = React.useState(false)
+  const { addToast } = useToast()
   const [copiedIndex, setCopiedIndex] = React.useState<number | null>(null)
   const [provider, setProvider] = React.useState<'domus_sign' | 'zapsign' | 'clicksign'>('domus_sign')
 
@@ -85,7 +87,7 @@ export function DigitalSignatureModal({
 
       onContractUpdated()
     } catch (err: any) {
-      alert('Erro ao assinar contrato: ' + (err.message || 'Falha na conexão'))
+      addToast('Erro ao assinar contrato: ' + (err.message || 'Falha na conexão'), 'error')
     } finally {
       setLoading(false)
     }
@@ -106,10 +108,10 @@ export function DigitalSignatureModal({
 
       if (error) throw error
 
-      alert('Esteira de assinatura eletrônica ativada com sucesso!')
+      addToast('Esteira de assinatura eletrônica ativada com sucesso!', 'success')
       onContractUpdated()
     } catch (err: any) {
-      alert('Erro ao disparar assinaturas: ' + err.message)
+      addToast('Erro ao disparar assinaturas: ' + err.message, 'error')
     } finally {
       setLoading(false)
     }

@@ -151,7 +151,7 @@ export function LandingPage() {
             transition={{ duration: 0.45, delay: 0.2 }}
             className="mt-6 text-sm sm:text-lg text-[#253E47] dark:text-[#E2DFD7] max-w-2xl mx-auto leading-relaxed font-normal"
           >
-            Você emite a cobrança, o inquilino paga por PIX ou boleto, o Domus desconta sua taxa de administração e o dinheiro do proprietário vai com comprovante pronto. Tudo no link da sua imobiliária (<span className="font-mono text-xs font-semibold text-[#17323D] dark:text-[#AD7B3B]">suaempresa.gestaodomus.com.br</span>).
+            Você emite a cobrança, o inquilino paga por PIX ou boleto, o sistema desconta a sua taxa de administração e o dinheiro do proprietário vai com comprovante pronto. Tudo no link da sua imobiliária (<span className="font-mono text-xs font-semibold text-[#17323D] dark:text-[#AD7B3B]">suaempresa.gestaodomus.com.br</span>).
           </motion.p>
 
           {/* Botões do Hero */}

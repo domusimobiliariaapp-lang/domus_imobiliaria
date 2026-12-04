@@ -13,17 +13,25 @@ import {
   CheckCircle2,
   Sparkles,
 } from 'lucide-react'
-import type { Lease, Payment } from '@/types'
+import type { Lease, Payment, Profile } from '@/types'
+
+function daysOverdue(dueDate: string): number {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const due = new Date(dueDate)
+  return Math.floor((today.getTime() - due.getTime()) / (1000 * 60 * 60 * 24))
+}
 
 interface SmartAlertsCardProps {
   leases: Lease[] | null
   payments: Payment[] | null
+  profiles?: Profile[] | null
 }
 
 const formatCurrency = (val: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
 
-export function SmartAlertsCard({ leases, payments }: SmartAlertsCardProps) {
+export function SmartAlertsCard({ leases, payments, profiles }: SmartAlertsCardProps) {
   // 1. Aluguéis atrasados (Inadimplência)
   const overduePayments = useMemo(() => {
     if (!payments) return []
@@ -121,9 +129,44 @@ export function SmartAlertsCard({ leases, payments }: SmartAlertsCardProps) {
                 <p className="text-lg font-bold text-red-700 dark:text-red-400">
                   {formatCurrency(totalOverdue)}
                 </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Atraso registrado aguardando liquidação ou cobrança.
-                </p>
+              </div>
+
+              {/* Lista individual dos inquilinos inadimplentes */}
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {overduePayments.slice(0, 5).map((p) => {
+                  const profile = profiles?.find((pr) => pr.id === p.tenant_id)
+                  const name = profile?.name || 'Inquilino'
+                  const phone = profile?.phone?.replace(/\D/g, '')
+                  const days = daysOverdue(p.due_date)
+                  const waMsg = phone
+                    ? `https://wa.me/55${phone}?text=${encodeURIComponent(`Olá ${name}, identificamos que o aluguel no valor de ${formatCurrency(Number(p.amount))} está em atraso há ${days} dias (vencimento ${new Date(p.due_date).toLocaleDateString('pt-BR')}). Por favor, entre em contato conosco para regularizar. Obrigado.`)}`
+                    : null
+                  return (
+                    <div key={p.id} className="flex items-center justify-between gap-2 text-[11px] bg-white/60 dark:bg-red-950/30 rounded-lg px-2.5 py-1.5 border border-red-100">
+                      <div className="flex-1 min-w-0">
+                        <span className="font-semibold text-red-900 dark:text-red-300 truncate block">{name}</span>
+                        <span className="text-muted-foreground">{formatCurrency(Number(p.amount))} · {days}d atraso</span>
+                      </div>
+                      {waMsg && (
+                        <a
+                          href={waMsg}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-md bg-green-100 hover:bg-green-200 text-green-800 font-semibold text-[10px] transition-colors"
+                          title="Cobrar via WhatsApp"
+                        >
+                          <MessageCircle className="w-3 h-3" />
+                          <span>WhatsApp</span>
+                        </a>
+                      )}
+                    </div>
+                  )
+                })}
+                {overduePayments.length > 5 && (
+                  <p className="text-[10px] text-muted-foreground text-center">
+                    +{overduePayments.length - 5} mais no financeiro
+                  </p>
+                )}
               </div>
 
               <Button

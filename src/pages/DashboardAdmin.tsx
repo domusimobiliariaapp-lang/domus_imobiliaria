@@ -11,8 +11,7 @@ import {
   ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts'
 import { useDashboardStats } from '@/hooks/useSupabase'
-import { useLeases } from '@/hooks/useSupabase'
-import { usePayments } from '@/hooks/useSupabase'
+import { useLeases, usePayments, useProfiles } from '@/hooks/useSupabase'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { NumberTicker } from '@/components/ui/NumberTicker'
@@ -197,6 +196,7 @@ export function DashboardAdmin() {
   const { data: stats, loading: statsLoading, error: statsError } = useDashboardStats()
   const { data: leases, loading: leasesLoading } = useLeases()
   const { data: payments, loading: paymentsLoading } = usePayments()
+  const { data: profiles } = useProfiles()
 
   const loading = statsLoading || leasesLoading || paymentsLoading
 
@@ -300,6 +300,7 @@ export function DashboardAdmin() {
       <SmartAlertsCard
         leases={leases || null}
         payments={payments || null}
+        profiles={profiles || null}
       />
 
       {/* Stats Row com NumberTicker vivo */}

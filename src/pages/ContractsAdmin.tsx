@@ -6,6 +6,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { FileText, AlertCircle, ScrollText, Printer, Send, CheckCircle2, FileSignature, Calculator, Download } from 'lucide-react'
 import { useLeases, useCreateEntity, useUpdateEntity, useDeleteEntity, useProperties, useProfiles } from '@/hooks/useSupabase'
 import { useAuth } from '@/hooks/useAuth'
+import { useToast } from '@/components/ui/toast'
+import { useAuditLog } from '@/hooks/useAuditLog'
 import { supabase } from '@/integrations/supabase/client'
 import { calcularRepasseLocacao, formatBRL } from '@/lib/repasse'
 import { generateRentalContract, type GeneratedContract } from '@/lib/contractGenerator'
@@ -39,6 +41,8 @@ export function ContractsAdmin() {
   const { create } = useCreateEntity('leases')
   const { update } = useUpdateEntity('leases')
   const { remove } = useDeleteEntity('leases')
+  const { addToast } = useToast()
+  const { log: auditLog } = useAuditLog()
 
   const tenants = (profiles || []).filter(p => p.role === 'cliente')
   const landlords = (profiles || []).filter(p => p.role === 'cliente')
@@ -64,7 +68,7 @@ export function ContractsAdmin() {
     const landlord = (profiles || []).find((p) => p.id === lease.landlord_id)
 
     if (!prop || !tenant || !landlord) {
-      alert('Dados de imóvel, locador ou locatário incompletos para gerar a minuta.')
+      addToast('Dados de imóvel, locador ou locatário incompletos para gerar a minuta.', 'error')
       return
     }
 
@@ -97,11 +101,12 @@ export function ContractsAdmin() {
         external_document_id: `ENV-${Date.now().toString(36).toUpperCase()}`,
         signers: generatedContract.signers,
       })
-      alert('Contrato enviado com sucesso para assinatura eletrônica dos participantes!')
+      addToast('Contrato enviado com sucesso para assinatura eletrônica dos participantes!', 'success')
+      void auditLog('send_to_signature', 'lease', selectedLeaseForContract.id)
       setContractModalOpen(false)
       void refetch()
     } catch {
-      alert('Erro ao enviar contrato para assinatura.')
+      addToast('Erro ao enviar contrato para assinatura.', 'error')
     } finally {
       setEnviandoAssinatura(false)
     }
@@ -113,7 +118,8 @@ export function ContractsAdmin() {
       signature_status: 'assinado',
       signed_at: new Date().toISOString(),
     })
-    alert('Contrato marcado como assinado!')
+    addToast('Contrato marcado como assinado!', 'success')
+    void auditLog('mark_as_signed', 'lease', selectedLeaseForContract.id)
     setContractModalOpen(false)
     void refetch()
   }

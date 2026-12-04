@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useR2Upload } from '@/hooks/useR2Upload'
+import { useToast } from '@/components/ui/toast'
 import { ImagePlus, Video, X, Loader2 } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 
@@ -33,6 +34,7 @@ export function ImageGalleryUploader({
   maxVideos = 2,
 }: Props) {
   const { uploadFile, uploading: globalUploading } = useR2Upload()
+  const { addToast } = useToast()
   const [imageUploading, setImageUploading] = useState<Record<string, boolean>>({})
   const [videoUploading, setVideoUploading] = useState<Record<string, boolean>>({})
   const [uploadStatus, setUploadStatus] = useState<{ kind: string; name: string; current: number; total: number } | null>(null)
@@ -53,7 +55,7 @@ export function ImageGalleryUploader({
     const uploadedUrls: string[] = []
     for (const [index, file] of toUpload.entries()) {
       if (file.size > MAX_IMAGE_SIZE_MB * 1024 * 1024) {
-        alert(`Arquivo "${file.name}" excede ${MAX_IMAGE_SIZE_MB}MB`)
+        addToast(`Arquivo "${file.name}" excede ${MAX_IMAGE_SIZE_MB}MB`, 'error')
         continue
       }
       const id = `img-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -65,7 +67,7 @@ export function ImageGalleryUploader({
         uploadedUrls.push(result.url)
         onImagesChange([...images.map(i => i.url), ...uploadedUrls])
       } catch (error) {
-        alert(error instanceof Error ? error.message : 'Erro ao enviar imagem. Tente novamente.')
+        addToast(error instanceof Error ? error.message : 'Erro ao enviar imagem. Tente novamente.', 'error')
       } finally {
         setImageUploading(prev => ({ ...prev, [id]: false }))
       }
@@ -83,7 +85,7 @@ export function ImageGalleryUploader({
     const uploadedUrls: string[] = []
     for (const [index, file] of toUpload.entries()) {
       if (file.size > MAX_VIDEO_SIZE_MB * 1024 * 1024) {
-        alert(`Arquivo "${file.name}" excede ${MAX_VIDEO_SIZE_MB}MB`)
+        addToast(`Arquivo "${file.name}" excede ${MAX_VIDEO_SIZE_MB}MB`, 'error')
         continue
       }
       const id = `vid-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -95,7 +97,7 @@ export function ImageGalleryUploader({
         uploadedUrls.push(result.url)
         onVideosChange([...videos.map(v => v.url), ...uploadedUrls])
       } catch (error) {
-        alert(error instanceof Error ? error.message : 'Erro ao enviar vídeo. Tente novamente.')
+        addToast(error instanceof Error ? error.message : 'Erro ao enviar vídeo. Tente novamente.', 'error')
       } finally {
         setVideoUploading(prev => ({ ...prev, [id]: false }))
       }

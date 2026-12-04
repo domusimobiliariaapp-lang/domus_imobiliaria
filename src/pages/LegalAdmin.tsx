@@ -10,6 +10,7 @@ import type { Document, Profile } from '@/types'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Upload, X } from 'lucide-react'
 import { useR2Upload } from '@/hooks/useR2Upload'
+import { useToast } from '@/components/ui/toast'
 import * as React from 'react'
 import { useState } from 'react'
 
@@ -38,6 +39,7 @@ export function LegalAdmin() {
   const { data: documents, error, refetch } = useDocuments()
   const { data: profiles } = useProfiles()
   const { create } = useCreateEntity('documents')
+  const { addToast } = useToast()
   const { update } = useUpdateEntity('documents')
   const { remove } = useDeleteEntity('documents')
 
@@ -109,7 +111,7 @@ export function LegalAdmin() {
       setUploadedFileUrl(result.url)
       setUploadedFileName(file.name)
     } catch (error) {
-      alert(error instanceof Error ? error.message : 'Erro ao enviar documento.')
+      addToast(error instanceof Error ? error.message : 'Erro ao enviar documento.', 'error')
     } finally {
       e.target.value = ''
     }
