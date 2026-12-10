@@ -143,7 +143,13 @@ serve(async (req) => {
       .limit(2)
 
     if (profileError || !profiles || profiles.length === 0) {
-      // Mensagem uniforme: não revela se o CPF/telefone existem.
+      console.error('cliente-login: perfil nao encontrado', {
+        orgId: org.id,
+        orgSlug: slug,
+        cpfCnpjLimpo,
+        telefoneE164,
+        profileError: profileError?.message,
+      })
       return new Response(JSON.stringify({ error: 'CPF/CNPJ ou celular não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
