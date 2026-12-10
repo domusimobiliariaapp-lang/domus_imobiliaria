@@ -161,6 +161,10 @@ export interface RepasseLocacao {
   liquido: number
   /** As taxas que compuseram este resultado. */
   termos: FeeTermCalculado[]
+  /** Título do imóvel para exibição no relatório. */
+  property_title?: string
+  /** ID do contrato para exibição no relatório. */
+  lease_id?: string
 }
 
 export interface FeeTermCalculado extends FeeTerm {

@@ -104,10 +104,18 @@ export function useDashboardStats(): UseQueryResult<DashboardStats> {
       total_leases: leases.data?.length ?? 0,
       active_leases: leases.data?.filter((l) => l.status === 'ativo').length ?? 0,
       total_sales: sales.data?.length ?? 0,
-      pending_payments: payments.data?.filter((p) => p.status === 'pendente').length ?? 0,
+      pending_payments: payments.data?.filter((p) => {
+        if (p.status !== 'pendente') return false
+        const today = new Date().toISOString().split('T')[0]
+        return p.due_date >= today
+      }).length ?? 0,
       total_pending_amount:
         payments.data
-          ?.filter((p) => p.status === 'pendente')
+          ?.filter((p) => {
+            if (p.status !== 'pendente') return false
+            const today = new Date().toISOString().split('T')[0]
+            return p.due_date >= today
+          })
           .reduce((sum, p) => sum + Number(p.amount), 0) ?? 0,
       total_collected:
         payments.data

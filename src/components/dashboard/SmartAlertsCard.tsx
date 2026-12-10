@@ -18,7 +18,7 @@ import type { Lease, Payment, Profile } from '@/types'
 function daysOverdue(dueDate: string): number {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const due = new Date(dueDate)
+  const due = new Date(dueDate + 'T00:00:00')
   return Math.floor((today.getTime() - due.getTime()) / (1000 * 60 * 60 * 24))
 }
 
@@ -134,8 +134,9 @@ export function SmartAlertsCard({ leases, payments, profiles }: SmartAlertsCardP
               {/* Lista individual dos inquilinos inadimplentes */}
               <div className="space-y-2 max-h-40 overflow-y-auto">
                 {overduePayments.slice(0, 5).map((p) => {
-                  const profile = profiles?.find((pr) => pr.id === p.tenant_id)
-                  const name = profile?.name || 'Inquilino'
+                  const lease = leases?.find((l) => l.id === p.lease_id)
+                  const profile = profiles?.find((pr) => pr.id === lease?.tenant_id)
+                  const name = profile?.full_name || 'Inquilino'
                   const phone = profile?.phone?.replace(/\D/g, '')
                   const days = daysOverdue(p.due_date)
                   const waMsg = phone

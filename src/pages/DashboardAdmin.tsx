@@ -11,7 +11,7 @@ import {
   ResponsiveContainer, PieChart, Pie, Cell
 } from 'recharts'
 import { useDashboardStats } from '@/hooks/useSupabase'
-import { useLeases, usePayments, useProfiles } from '@/hooks/useSupabase'
+import { useLeases, usePayments, useProfiles, useProperties } from '@/hooks/useSupabase'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { NumberTicker } from '@/components/ui/NumberTicker'
@@ -197,6 +197,7 @@ export function DashboardAdmin() {
   const { data: leases, loading: leasesLoading } = useLeases()
   const { data: payments, loading: paymentsLoading } = usePayments()
   const { data: profiles } = useProfiles()
+  const { data: properties } = useProperties()
 
   const loading = statsLoading || leasesLoading || paymentsLoading
 
@@ -248,7 +249,7 @@ export function DashboardAdmin() {
         : { value: Number(((currentMonthRevenue - prevMonthRevenue) / prevMonthRevenue * 100).toFixed(1)), label: 'vs mês anterior' }
 
   // Upcoming contract expirations (5 closest)
-  const upcomingContracts = leases
+  const allContractsWithDays = leases
     ?.filter(l => l.status === 'ativo' && l.end_date)
     .map(l => {
       const end = new Date(l.end_date)
@@ -258,8 +259,9 @@ export function DashboardAdmin() {
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
       return { ...l, daysLeft: diffDays }
     })
-    .sort((a, b) => a.daysLeft - b.daysLeft)
-    .slice(0, 5) || []
+    .sort((a, b) => a.daysLeft - b.daysLeft) || []
+  const upcomingContracts = allContractsWithDays.slice(0, 5)
+  const contractsExpiringSoonCount = allContractsWithDays.filter(c => c.daysLeft >= 0 && c.daysLeft <= 60).length
 
   // Upcoming payments (5 closest unpaid)
   const upcomingPayments = payments
@@ -352,7 +354,7 @@ export function DashboardAdmin() {
         />
         <StatCard
           title="Contratos a Vencer (60 dias)"
-          numericValue={upcomingContracts.filter(c => c.daysLeft <= 60 && c.daysLeft >= 0).length}
+          numericValue={contractsExpiringSoonCount}
           suffix=" contratos"
           icon={Calendar}
           variant="warning"
@@ -375,7 +377,7 @@ export function DashboardAdmin() {
           </div>
           <p className="text-xs text-white/70 max-w-2xl">
             {upcomingPayments.length > 0
-              ? `Você tem ${upcomingPayments.length} pagamentos pendentes e ${upcomingContracts.length} contratos próximos da data de renovação.`
+              ? `Você tem ${upcomingPayments.length} pagamentos pendentes e ${contractsExpiringSoonCount} contrato${contractsExpiringSoonCount !== 1 ? 's' : ''} vencendo nos próximos 60 dias.`
               : 'Nenhuma pendência crítica no momento. Todos os pagamentos e repasses estão em dia.'}
           </p>
         </div>
@@ -424,17 +426,21 @@ export function DashboardAdmin() {
                   Nenhum contrato ativo com data de término
                 </div>
               ) : (
-                upcomingContracts.map((contract) => (
+                upcomingContracts.map((contract) => {
+                  const prop = properties?.find(p => p.id === contract.property_id)
+                  const tenant = profiles?.find(p => p.id === contract.tenant_id)
+                  return (
                   <UpcomingItem
                     key={contract.id}
-                    title={`Contrato ${contract.id.slice(0, 8)}`}
-                    subtitle={`Imóvel: ${contract.property_id?.slice(0, 8)} | Locatário: ${contract.tenant_id?.slice(0, 8)}`}
+                    title={prop?.title || `Imóvel ${contract.property_id?.slice(0, 8) ?? '—'}`}
+                    subtitle={`Locatário: ${tenant?.full_name || contract.tenant_id?.slice(0, 8) || '—'}`}
                     date={contract.end_date!}
                     daysLeft={contract.daysLeft}
                     variant={contract.daysLeft < 0 ? 'danger' : contract.daysLeft <= 30 ? 'warning' : 'default'}
                     icon={FileText}
                   />
-                ))
+                  )
+                })
               )}
             </div>
           </CardContent>
@@ -454,17 +460,22 @@ export function DashboardAdmin() {
                   Nenhuma pendência financeira
                 </div>
               ) : (
-                upcomingPayments.map((payment) => (
+                upcomingPayments.map((payment) => {
+                  const lease = leases?.find(l => l.id === payment.lease_id)
+                  const prop = properties?.find(p => p.id === lease?.property_id)
+                  const tenant = profiles?.find(p => p.id === lease?.tenant_id)
+                  return (
                   <UpcomingItem
                     key={payment.id}
-                    title={`Pagamento ${payment.id.slice(0, 8)}`}
-                    subtitle={`Contrato: ${payment.lease_id?.slice(0, 8)} | Valor: ${formatCurrency(Number(payment.amount))}`}
+                    title={prop?.title || `Contrato ${payment.lease_id?.slice(0, 8) ?? '—'}`}
+                    subtitle={`${tenant?.full_name || '—'} · ${formatCurrency(Number(payment.amount))}`}
                     date={payment.due_date}
                     daysLeft={payment.daysLeft}
                     variant={payment.daysLeft < 0 ? 'danger' : payment.daysLeft <= 7 ? 'warning' : 'default'}
                     icon={DollarSign}
                   />
-                ))
+                  )
+                })
               )}
             </div>
           </CardContent>

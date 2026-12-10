@@ -197,6 +197,8 @@ export function FinancialAdmin() {
 
         locacaoResultados.push({
           ...repasse,
+          property_title: property.title,
+          lease_id: leaseId,
           termos: repasse.termos.map(t => ({ ...t, lease_id: leaseId, property_id: property.id, property_title: property.title })),
         })
       }
@@ -270,7 +272,7 @@ export function FinancialAdmin() {
     {
       key: 'lease',
       header: 'Contrato',
-      render: (p: any) => <span className="font-medium">{p.lease ? `#${p.lease.id.slice(0, 8)}` : 'N/A'}</span>
+      render: (p: any) => <span className="font-medium">{p.property?.title || (p.lease ? `#${p.lease.id.slice(0, 8)}` : 'N/A')}</span>
     },
     {
       key: 'tenant',
@@ -422,7 +424,7 @@ export function FinancialAdmin() {
                   </div>
                   <div>
                     <p className="text-2xl font-semibold">
-                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0 }).format(
+                      {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
                         stats.totalCollected + stats.totalPending
                       )}
                     </p>
@@ -695,8 +697,8 @@ export function FinancialAdmin() {
                     <tbody>
                       {repasseData.locacao.map((r) => (
                         <tr key={r.termos[0]?.lease_id} className="border-b border-border/40">
-                          <td className="py-2 px-3 font-medium">{r.termos[0]?.property_id || '—'}</td>
-                          <td className="py-2 px-3 font-mono text-xs">{r.termos[0]?.lease_id?.slice(0, 8) || '—'}</td>
+                          <td className="py-2 px-3 font-medium">{r.property_title || r.termos[0]?.property_title || '—'}</td>
+                          <td className="py-2 px-3 font-mono text-xs">{r.lease_id ? `#${r.lease_id.slice(0, 8)}` : (r.termos[0]?.lease_id ? `#${r.termos[0].lease_id.slice(0, 8)}` : '—')}</td>
                           <td className="py-2 px-3 text-right font-medium">{formatBRL(r.brutoPago)}</td>
                           <td className="py-2 px-3 text-right text-yellow-600">{formatBRL(r.taxas)}</td>
                           <td className="py-2 px-3 text-right font-medium text-emerald-600">{formatBRL(r.liquido)}</td>
