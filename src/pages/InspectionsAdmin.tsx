@@ -6,8 +6,11 @@ import {
   Printer,
   Calendar,
   Eye,
+  Upload,
+  X,
 } from 'lucide-react'
 import { usePropertyInspections, useProperties, useLeases, useCreateEntity, useUpdateEntity } from '@/hooks/useSupabase'
+import { useR2Upload } from '@/hooks/useR2Upload'
 import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,6 +41,7 @@ export function InspectionsAdmin() {
   const { data: properties } = useProperties()
   const { data: leases } = useLeases()
   const { addToast } = useToast()
+  const { uploadFile, uploading } = useR2Upload()
 
   const { create: createInspection } = useCreateEntity('property_inspections')
   const { update: updateInspection } = useUpdateEntity('property_inspections')
@@ -512,16 +516,51 @@ export function InspectionsAdmin() {
                         }}
                         className="h-7 text-xs"
                       />
-                      <Input
-                        placeholder="URL da foto (R2)..."
-                        value={item.photoUrl}
-                        onChange={(e) => {
-                          const copy = [...checklistItems]
-                          copy[index].photoUrl = e.target.value
-                          setChecklistItems(copy)
-                        }}
-                        className="h-7 text-xs"
-                      />
+                      <div className="flex items-center gap-1">
+                        {item.photoUrl ? (
+                          <div className="flex items-center gap-1 flex-1">
+                            <a href={item.photoUrl} target="_blank" rel="noreferrer"
+                              className="text-[10px] text-primary underline truncate max-w-[100px]">
+                              Ver foto
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const copy = [...checklistItems]
+                                copy[index].photoUrl = ''
+                                setChecklistItems(copy)
+                              }}
+                              className="text-muted-foreground hover:text-destructive"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="cursor-pointer flex items-center gap-1 text-[10px] text-muted-foreground hover:text-primary transition-colors">
+                            <Upload className="h-3 w-3" />
+                            {uploading ? 'Enviando…' : 'Foto'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              capture="environment"
+                              className="hidden"
+                              disabled={uploading}
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0]
+                                if (!file) return
+                                try {
+                                  const result = await uploadFile(file, 'vistorias')
+                                  const copy = [...checklistItems]
+                                  copy[index].photoUrl = result.url
+                                  setChecklistItems(copy)
+                                } catch (err) {
+                                  addToast(`Erro no upload: ${(err as Error).message}`, 'error')
+                                }
+                              }}
+                            />
+                          </label>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
