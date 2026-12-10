@@ -549,7 +549,7 @@ export function InspectionsAdmin() {
                                 const file = e.target.files?.[0]
                                 if (!file) return
                                 try {
-                                  const result = await uploadFile(file, 'vistorias')
+                                  const result = await uploadFile(file, 'images')
                                   const copy = [...checklistItems]
                                   copy[index].photoUrl = result.url
                                   setChecklistItems(copy)
