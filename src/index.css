@@ -1,0 +1,443 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-brand-primary: #17323D;
+  --color-brand-accent: #AD7B3B;
+  --color-brand-background: #EEECE5;
+  --color-brand-surface: #FFFFFF;
+
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+
+  /* Tokens semânticos do shadcn/ui. No Tailwind v4 só o bloco @theme gera
+     utilitário de cor: uma custom property declarada em :root não cria
+     bg-card nem text-muted-foreground. O `inline` faz a utilitário resolver
+     para var(--card), então a troca de valor em .dark continua funcionando. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  --color-impulse-gold: #F59E0B;
+  --color-impulse-dark: #0A0D14;
+  --color-impulse-dark-deep: #05070A;
+
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-info: #3B82F6;
+}
+
+:root {
+  --background: #EEECE5;
+  --foreground: #17323D;
+  --primary: #17323D;
+  --primary-foreground: #FFFFFF;
+  --secondary: #AD7B3B;
+  --secondary-foreground: #FFFFFF;
+  --muted: #E0DED6;
+  --muted-foreground: #6B6375;
+  --accent: #AD7B3B;
+  --accent-foreground: #FFFFFF;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #D4D0C8;
+  --input: #D4D0C8;
+  --ring: #AD7B3B;
+  --radius: 4px;
+  --modal-bg: #FFFFFF;
+  --modal-header-bg: #F7F5F0;
+  --modal-text: #17323D;
+  --modal-text-muted: #6B6375;
+  --modal-border: #D4D0C8;
+  /* Superfícies. O shadcn/ui usa bg-card e bg-popover em Card, Dialog,
+     DropdownMenu e Tooltip; sem estas variáveis o card fica transparente e
+     o conteúdo da página aparece por baixo. */
+  --card: #FFFFFF;
+  --card-foreground: #17323D;
+  --popover: #FFFFFF;
+  --popover-foreground: #17323D;
+}
+
+.dark {
+  --background: #17323D;
+  --foreground: #EEECE5;
+  --primary: #AD7B3B;
+  --primary-foreground: #17323D;
+  --secondary: #2D4A51;
+  --secondary-foreground: #EEECE5;
+  --muted: #2D4A51;
+  --muted-foreground: #A3A098;
+  --accent: #AD7B3B;
+  --accent-foreground: #17323D;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: #3D5A5F;
+  --input: #3D5A5F;
+  --ring: #AD7B3B;
+  --radius: 4px;
+  --modal-bg: #1a1a1a;
+  --modal-header-bg: #1e1e1e;
+  --modal-text: #EEECE5;
+  --modal-text-muted: #A3A098;
+  --modal-border: #3D5A5F;
+  --card: #1E2A2F;
+  --card-foreground: #EEECE5;
+  --popover: #1E2A2F;
+  --popover-foreground: #EEECE5;
+}
+
+/* Tema dedicado de Alto Contraste para o Domus Solar */
+.solar-theme {
+  --background: #080B11;
+  --foreground: #F8FAFC;
+  --card: #0F1422;
+  --card-foreground: #F8FAFC;
+  --popover: #0F1422;
+  --popover-foreground: #F8FAFC;
+  --primary: #F59E0B;
+  --primary-foreground: #080B11;
+  --secondary: #1E293B;
+  --secondary-foreground: #F8FAFC;
+  --muted: #151C2C;
+  --muted-foreground: #94A3B8;
+  --border: #1E293B;
+  --input: #1E293B;
+  --ring: #F59E0B;
+  --radius: 8px;
+}
+
+.solar-theme h1, 
+.solar-theme h2, 
+.solar-theme h3, 
+.solar-theme h4 {
+  color: #F8FAFC !important;
+  font-family: var(--font-sans) !important;
+}
+
+.solar-theme .text-foreground {
+  color: #F8FAFC !important;
+}
+
+.solar-theme .text-muted-foreground {
+  color: #94A3B8 !important;
+}
+
+.solar-theme .bg-card {
+  background-color: #0F1422 !important;
+  color: #F8FAFC !important;
+}
+
+.solar-theme .border-border {
+  border-color: #1E293B !important;
+}
+
+.solar-theme input,
+.solar-theme select,
+.solar-theme textarea {
+  color: #F8FAFC !important;
+  background-color: #121829 !important;
+  border-color: #1E293B !important;
+}
+
+.solar-theme input::placeholder,
+.solar-theme textarea::placeholder {
+  color: #64748B !important;
+}
+
+.gradient-gold {
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%) !important;
+  color: #080B11 !important;
+  font-weight: 700 !important;
+}
+
+.shadow-gold {
+  box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35) !important;
+}
+
+.text-impulse-dark {
+  color: #080B11 !important;
+}
+
+.text-impulse-gold {
+  color: #F59E0B !important;
+}
+
+.bg-impulse-gold {
+  background-color: #F59E0B !important;
+}
+
+.border-impulse-gold {
+  border-color: #F59E0B !important;
+}
+
+.bg-impulse-dark {
+  background-color: #0F1422 !important;
+}
+
+.text-success { color: #10B981 !important; }
+.text-warning { color: #F59E0B !important; }
+.text-destructive { color: #EF4444 !important; }
+.border-l-success { border-left-color: #10B981 !important; }
+.border-l-warning { border-left-color: #F59E0B !important; }
+.border-l-destructive { border-left-color: #EF4444 !important; }
+.border-l-impulse-gold { border-left-color: #F59E0B !important; }
+
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .container-domus {
+    margin-inline: auto;
+    max-width: 1280px;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-domus {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-domus {
+      padding-inline: 2rem;
+    }
+  }
+}
+
+/* Toast animations */
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(16px) scale(0.95); }
+}
+
+/* Print styles */
+@media print {
+  /* Hide navigation and UI elements */
+  .print-hide,
+  nav,
+  header,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Ensure body has white background for print */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Main content area */
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Cards and tables */
+  .card,
+  [class*="bg-"],
+  table {
+    border: 1px solid #ddd !important;
+  }
+
+  /* Show print header */
+  .print-header {
+    display: block !important;
+    text-align: center;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #333;
+  }
+
+  /* Page numbers */
+  .page-number::after {
+    content: counter(page);
+  }
+
+  /* Ensure tables don't break across pages */
+  table, tr, td, th {
+    page-break-inside: avoid;
+  }
+
+  h1, h2, h3 {
+    page-break-after: avoid;
+  }
+}
+
+
+/* Print header - hidden by default, shown in print */
+.print-header {
+  display: none;
+}
+
+/* ==========================================================================
+   Micro-interactions & Modern UI styles (Neumorphism, Glassmorphism, Animations)
+   ========================================================================== */
+
+/* Neumorphic Soft UI utilities - Harmonizados com a paleta Domus (#EEECE5, #17323D, #AD7B3B) */
+.neumorph-bg {
+  background: #EEECE5;
+}
+
+.neumorph-card {
+  background: #EEECE5;
+  box-shadow: 14px 14px 28px #d6d3cb, -14px -14px 28px #ffffff;
+}
+
+.neumorph-card-sm {
+  background: #EEECE5;
+  box-shadow: 8px 8px 16px #d6d3cb, -8px -8px 16px #ffffff;
+}
+
+.neumorph-inset {
+  background: #EEECE5;
+  box-shadow: inset 4px 4px 8px #d6d3cb, inset -4px -4px 8px #ffffff;
+}
+
+.neumorph-inset:focus-within {
+  box-shadow: inset 5px 5px 10px #cbc7bd, inset -5px -5px 10px #ffffff, 0 0 0 2px rgba(173, 123, 59, 0.45);
+}
+
+.neumorph-btn {
+  background: #EEECE5;
+  box-shadow: 6px 6px 14px #d6d3cb, -6px -6px 14px #ffffff;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neumorph-btn:active {
+  box-shadow: inset 3px 3px 6px #d6d3cb, inset -3px -3px 6px #ffffff;
+  transform: scale(0.98);
+}
+
+.neumorph-input {
+  background: #ffffff;
+  border: 1.5px solid #D4D0C8;
+  color: #17323D;
+  transition: all 0.2s ease;
+}
+
+.neumorph-input:focus {
+  border-color: #AD7B3B;
+  box-shadow: 0 0 0 3px rgba(173, 123, 59, 0.2);
+}
+
+/* Suporte de Alto Contraste no Dark Mode para Neumorph */
+.dark .neumorph-bg {
+  background: #0E1E24;
+}
+
+.dark .neumorph-card {
+  background: #12232B;
+  box-shadow: 12px 12px 24px #071013, -8px -8px 20px #1d3643;
+}
+
+.dark .neumorph-card-sm {
+  background: #12232B;
+  box-shadow: 6px 6px 14px #071013, -4px -4px 12px #1d3643;
+}
+
+.dark .neumorph-inset {
+  background: #0B171C;
+  box-shadow: inset 3px 3px 6px #050b0e, inset -2px -2px 5px #18303a;
+}
+
+.dark .neumorph-input {
+  background: #0B171C;
+  border-color: #2D4A51;
+  color: #EEECE5;
+}
+
+.dark .neumorph-btn {
+  background: #17323D;
+  box-shadow: 5px 5px 12px #071013, -4px -4px 10px #275263;
+  color: #EEECE5;
+}
+
+.neumorph-btn-primary {
+  background: #17323D;
+  box-shadow: 6px 6px 14px #d6d3cb, -6px -6px 14px #ffffff;
+  color: #ffffff;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neumorph-btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: inset 2px 2px 5px #0d1f26, inset -2px -2px 5px #254d5c;
+}
+
+
+/* Glassmorphism Dark & Light utilities */
+.glass-card-dark {
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+}
+
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 30px -10px rgba(23, 50, 61, 0.12);
+}
+
+/* Shaking micro-animations for Delete button */
+@keyframes trashImpactShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-8deg) scale(1.08); }
+  40% { transform: rotate(8deg) scale(1.08); }
+  60% { transform: rotate(-5deg) scale(1.04); }
+  80% { transform: rotate(4deg) scale(1.02); }
+}
+
+.animate-trash-shake {
+  animation: trashImpactShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
