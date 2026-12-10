@@ -99,6 +99,15 @@ function buildAddressLine(address: CompanyAddress): string {
     .join(', ')
 }
 
+function detectPixType(key: string): string {
+  if (key.includes('@')) return 'email'
+  const digits = key.replace(/\D/g, '')
+  if (digits.length === 11) return 'cpf'
+  if (digits.length === 14) return 'cnpj'
+  if (digits.length >= 10 && digits.length <= 13) return 'telefone'
+  return 'aleatoria'
+}
+
 export function AdministrativeAdmin() {
   const { data: stats } = useDashboardStats()
   const { data: leases } = useLeases()
@@ -162,7 +171,10 @@ export function AdministrativeAdmin() {
       // maybeSingle devolve null quando a linha não existe ainda (imobiliária
       // recém-criada). O formulário abre com os valores padrão do estado.
       setSettings(data)
-      if (data?.pix_key) setPixKey(data.pix_key)
+      if (data?.pix_key) {
+        setPixKey(data.pix_key)
+        setPixType(detectPixType(data.pix_key))
+      }
 
       // A ficha de contato e o endereço vivem em organizations. Uma falha aqui
       // não impede editar as configurações: o save grava company_settings

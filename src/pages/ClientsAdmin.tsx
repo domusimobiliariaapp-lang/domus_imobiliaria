@@ -180,6 +180,7 @@ export function ClientsAdmin() {
      endereco_city: data.endereco_city,
      endereco_state: data.endereco_state,
      endereco: montarEndereco(data),
+     pix_key: (data as Record<string, unknown>).pix_key as string | null ?? null,
     })
     return { id } as Client
   }
