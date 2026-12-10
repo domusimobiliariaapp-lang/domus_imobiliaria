@@ -41,13 +41,12 @@ export interface PixParams {
 export function generatePixCode(params: PixParams): string {
   const { key, merchantName, merchantCity, amount, description } = params
 
-  const mai = tlv('00', 'BR.GOV.BCB.PIX')
+  const mai = tlv('00', 'br.gov.bcb.pix')
     + tlv('01', key)
-    + (description ? tlv('02', description.substring(0, 72)) : '')
+    + (description ? tlv('02', normalize(description, 72)) : '')
 
   let payload =
     tlv('00', '01') +
-    tlv('01', '12') +
     tlv('26', mai) +
     tlv('52', '0000') +
     tlv('53', '986')
