@@ -324,7 +324,7 @@ export function DashboardAdmin() {
         <StatCard
           title="Imóveis Disponíveis"
           numericValue={stats?.available_properties || 0}
-          suffix=" livres"
+          suffix={stats?.available_properties === 1 ? ' livre' : ' livres'}
           icon={Building2}
         />
         <StatCard

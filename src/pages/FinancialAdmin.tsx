@@ -77,9 +77,14 @@ export function FinancialAdmin() {
 
   // Calculate stats for payments tab
   const stats = React.useMemo(() => {
-    const pending = payments?.filter(p => p.status === 'pendente') || []
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const pending = payments?.filter(p => p.status === 'pendente' && new Date(p.due_date) >= today) || []
     const collected = payments?.filter(p => p.status === 'pago') || []
-    const overdue = payments?.filter(p => p.status === 'atrasado') || []
+    const overdue = payments?.filter(p => {
+      if (p.status === 'pago') return false
+      return p.status === 'atrasado' || new Date(p.due_date) < today
+    }) || []
 
     return {
       totalPending: pending.reduce((sum, p) => sum + Number(p.amount), 0),

@@ -247,7 +247,7 @@ export function PropertyModal({ open, onOpenChange, item, onSave, saving = false
     setFormData(prev => ({
       ...prev,
       [field]: value,
-      zip_code: field === 'zip_code' ? value : field === 'address_number' ? prev.zip_code : '',
+      zip_code: field === 'zip_code' ? value : prev.zip_code,
       latitude: '',
       longitude: '',
     }))

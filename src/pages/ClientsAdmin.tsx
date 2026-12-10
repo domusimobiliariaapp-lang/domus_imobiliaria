@@ -130,7 +130,7 @@ export function ClientsAdmin() {
     { key: 'full_name', header: 'Nome / Razão Social', render: (c: Client) => <span className="font-medium">{c.full_name}</span> },
     { key: 'cpf_cnpj_limpo', header: 'CPF/CNPJ', render: (c: Client) => <span className="font-mono text-sm">{c.cpf_cnpj_limpo ? formatCpfCnpj(c.cpf_cnpj_limpo) : '-'}</span> },
     { key: 'telefone_e164', header: 'Telefone', render: (c: Client) => <span>{c.telefone_e164 ? formatBrazilianPhone(c.telefone_e164) : '-'}</span> },
-    { key: 'tipo_relacao', header: 'Relação', render: (c: Client) => <span className="text-sm capitalize">{c.tipo_relacao ? c.tipo_relacao.replace('_', ' ') : '-'}</span> },
+    { key: 'tipo_relacao', header: 'Relação', render: (c: Client) => <span className="text-sm">{RELATION_TYPES.find(r => r.value === c.tipo_relacao)?.label || '-'}</span> },
     { key: 'email', header: 'E-mail', render: (c: Client) => c.email ? <span className="font-mono text-sm">{c.email}</span> : <span className="text-muted-foreground">-</span> },
     { key: 'status', header: 'Status', render: (c: Client) => <StatusBadge type="document" value={c.status === 'inativo' ? 'suspenso' : 'concluido'} /> },
   ]
