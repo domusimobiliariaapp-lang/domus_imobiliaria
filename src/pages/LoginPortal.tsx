@@ -9,10 +9,7 @@ import {
   ArrowRight, 
   ShieldCheck, 
   AlertCircle, 
-  Mail, 
-  Check, 
   RefreshCw,
-  ArrowLeft
 } from 'lucide-react'
 import { DomusLogo } from '@/components/brand/DomusLogo'
 import { formatCpfCnpj, formatBrazilianPhone, toBrazilianE164 } from '@/lib/inputMasks'
@@ -20,12 +17,9 @@ import { formatCpfCnpj, formatBrazilianPhone, toBrazilianE164 } from '@/lib/inpu
 export function LoginPortal() {
   const [cpfCnpj, setCpfCnpj] = useState('')
   const [phone, setPhone] = useState('')
-  const [code, setCode] = useState('')
-  const [step, setStep] = useState<'request' | 'verify' | 'sem_email'>('request')
+  const [step, setStep] = useState<'request' | 'sem_email'>('request')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [emailMasked, setEmailMasked] = useState('')
-  const [emailReal, setEmailReal] = useState('')
   const [contactMessage, setContactMessage] = useState('')
   const navigate = useNavigate()
   
@@ -59,40 +53,26 @@ export function LoginPortal() {
           setStep('sem_email')
           setContactMessage(data.message)
         } else {
-          setError(data.message || data.error || 'Erro ao enviar código de acesso.')
+          setError(data.message || data.error || 'CPF/CNPJ ou celular não encontrado.')
         }
-      } else {
-        setEmailMasked(data.email_masked)
-        setEmailReal(data.email)
-        setStep('verify')
+        return
       }
-    } catch {
-      setError('Erro de conexão ao servidor. Tente novamente.')
-    } finally {
-      setLoading(false)
-    }
-  }
 
-  const handleVerifyCode = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-
-    try {
+      // Edge function retorna token_hash gerado via admin.generateLink.
+      // Verificamos aqui diretamente, sem etapa de e-mail.
       const { supabase } = await import('@/integrations/supabase/client')
       const { error: verifyError } = await supabase.auth.verifyOtp({
-        email: emailReal,
-        token: code.trim(),
-        type: 'email',
+        token_hash: data.token_hash,
+        type: 'magiclink',
       })
 
       if (verifyError) {
-        setError('Código inválido ou expirado. Tente novamente.')
+        setError('Erro ao autenticar. Tente novamente.')
       } else {
         navigate('/portal/dashboard', { replace: true })
       }
     } catch {
-      setError('Erro ao verificar código. Tente novamente.')
+      setError('Erro de conexão ao servidor. Tente novamente.')
     } finally {
       setLoading(false)
     }
@@ -111,7 +91,7 @@ export function LoginPortal() {
         <div className="max-w-md relative z-10 space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#AD7B3B]/20 text-[#AD7B3B] border border-[#AD7B3B]/30">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Portal do Cliente • Acesso Seguro sem Senha</span>
+            <span>Portal do Cliente • Acesso Seguro</span>
           </div>
           <h2 className="text-3xl font-serif font-bold text-white leading-tight">
             Transparência e comodidade para você acompanhar seu patrimônio.
@@ -124,7 +104,7 @@ export function LoginPortal() {
         {/* Footer */}
         <div className="text-xs text-white/50 relative z-10 flex items-center justify-between">
           <span>Portal do Cliente · Domus</span>
-          <span>Autenticação criptografada OTP</span>
+          <span>Acesso por CPF + celular</span>
         </div>
 
         {/* Blueprint Illustration */}
@@ -152,11 +132,7 @@ export function LoginPortal() {
           <div className="flex justify-center mb-6">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FAF9F5] dark:bg-[#0E1E24] border border-[#D4D0C8] dark:border-[#2D4A51] flex items-center justify-center text-[#AD7B3B] shadow-md">
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-[#AD7B3B] to-[#C89551] flex items-center justify-center text-white shadow-inner">
-                {step === 'verify' ? (
-                  <Mail className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
-                ) : (
-                  <KeyRound className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
-                )}
+                <KeyRound className="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.2]" />
               </div>
             </div>
           </div>
@@ -164,12 +140,10 @@ export function LoginPortal() {
           {/* Título e Subtítulo */}
           <div className="text-center mb-6">
             <h1 className="text-2xl font-serif font-bold tracking-tight text-[#17323D] dark:text-[#EEECE5]">
-              {step === 'verify' ? 'Código de Confirmação' : 'Acesse seu Portal'}
+Acesse seu Portal
             </h1>
             <p className="text-xs text-[#5B6D74] dark:text-[#A3A098] mt-1.5 font-medium">
-              {step === 'verify'
-                ? `Digite o código de 6 dígitos enviado para ${emailMasked}`
-                : 'Identifique-se com seu CPF/CNPJ e celular cadastrado'}
+Identifique-se com seu CPF/CNPJ e celular cadastrado
             </p>
           </div>
 
@@ -240,11 +214,11 @@ export function LoginPortal() {
                 {loading ? (
                   <>
                     <RefreshCw className="w-4 h-4 animate-spin text-[#C5A880]" />
-                    <span>Localizando cadastro...</span>
+                    <span>Verificando...</span>
                   </>
                 ) : (
                   <>
-                    <span>Receber Código de Acesso</span>
+                    <span>Acessar Portal</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform text-[#C5A880]" />
                   </>
                 )}
@@ -252,57 +226,6 @@ export function LoginPortal() {
             </form>
           )}
 
-          {/* Passo 2: Digitar Código OTP recebido por e-mail */}
-          {step === 'verify' && (
-            <form onSubmit={handleVerifyCode} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#17323D] dark:text-[#EEECE5] text-center">
-                  Código de 6 Dígitos
-                </label>
-                <div className="w-full h-14 rounded-xl bg-[#FAF9F5] dark:bg-[#0E1E24] border-2 border-[#D4D0C8] dark:border-[#2D4A51] flex items-center justify-center px-4 transition-all focus-within:border-[#AD7B3B] focus-within:bg-white dark:focus-within:bg-[#0E1E24] focus-within:ring-2 focus-within:ring-[#AD7B3B]/30 shadow-xs">
-                  <input
-                    type="text"
-                    required
-                    placeholder="000000"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    disabled={loading}
-                    maxLength={6}
-                    autoComplete="one-time-code"
-                    className="w-full bg-transparent text-center tracking-[0.5em] font-mono text-2xl font-bold text-[#17323D] dark:text-white placeholder:text-[#8D8A82] dark:placeholder:text-[#6A7F88] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading || code.length < 6}
-                className="w-full h-12 rounded-xl font-bold text-sm text-white bg-[#17323D] hover:bg-[#1f4250] transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin text-[#C5A880]" />
-                    <span>Verificando código...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-400" />
-                    <span>Entrar no Portal</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setStep('request')}
-                disabled={loading}
-                className="w-full py-2.5 text-xs text-[#AD7B3B] hover:underline flex items-center justify-center gap-1.5 cursor-pointer font-semibold"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Corrigir dados ou reenviar código</span>
-              </button>
-            </form>
-          )}
 
           {/* Passo 3: Sem e-mail cadastrado */}
           {step === 'sem_email' && (

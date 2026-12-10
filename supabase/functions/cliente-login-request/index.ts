@@ -1,4 +1,4 @@
-import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
+﻿import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 // Simple in-memory rate limiter (not suitable for production multi-instance)
@@ -161,24 +161,16 @@ serve(async (req) => {
 
     const profile = profiles[0]
 
-    // Check if client has email
-    if (!profile.email) {
-      return new Response(JSON.stringify({ error: 'Se os dados forem válidos, enviaremos um código. Verifique seu e-mail.' }), {
-        status: 422,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      })
-    }
-
-    // Send OTP via email
-    const { error: otpError } = await supabase.auth.signInWithOtp({
-      email: profile.email,
-      options: {
-        shouldCreateUser: false,
-      },
+    // Gera magic link sem enviar e-mail; retorna token_hash para o front
+    // O front usa verifyOtp({ token_hash, type: 'magiclink' }) e entra direto.
+    const { data: linkData, error: linkError } = await supabaseAdmin.auth.admin.generateLink({
+      type: 'magiclink',
+      email: profile.email ?? '',
     })
 
-    if (otpError) {
-      return new Response(JSON.stringify({ error: 'Erro ao enviar código. Tente novamente.' }), {
+    if (linkError || !linkData?.properties?.hashed_token) {
+      console.error('generateLink error', linkError)
+      return new Response(JSON.stringify({ error: 'Erro ao autenticar. Tente novamente.' }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
@@ -186,9 +178,7 @@ serve(async (req) => {
 
     return new Response(
       JSON.stringify({
-        email: profile.email,
-        email_masked: maskEmail(profile.email),
-        message: `Enviamos um código de verificação para ${maskEmail(profile.email)}`,
+        token_hash: linkData.properties.hashed_token,
       }),
       {
         status: 200,
