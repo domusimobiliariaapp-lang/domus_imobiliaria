@@ -424,6 +424,17 @@ export function ClientsAdmin() {
               </Select>
             </div>
 
+            {(formData.tipo_relacao === 'locador' || formData.tipo_relacao === 'vendedor') && (
+              <div className="space-y-1">
+                <Label>Chave PIX (para repasse)</Label>
+                <Input
+                  value={(formData as Record<string, unknown>).pix_key as string || ''}
+                  onChange={(e) => setFormData({ ...formData, pix_key: e.target.value } as Partial<Client>)}
+                  placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+                />
+              </div>
+            )}
+
             <div className="space-y-1 sm:col-span-2">
               <Label>Observações</Label>
               <Textarea

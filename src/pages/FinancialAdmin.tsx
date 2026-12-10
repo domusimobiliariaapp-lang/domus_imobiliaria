@@ -2,11 +2,14 @@ import { CRUDPage } from '@/components/CRUDPage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { DollarSign, AlertCircle, TrendingUp, TrendingDown, Clock, FileText, Calculator, Wallet, PieChart, MessageSquare } from 'lucide-react'
+import { DollarSign, AlertCircle, TrendingUp, TrendingDown, Clock, FileText, Calculator, Wallet, PieChart, MessageSquare, QrCode } from 'lucide-react'
 import { usePayments, useProperties, useLeases, useSales, useProfiles, useUpdateEntity } from '@/hooks/useSupabase'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { Payment, Lease, Profile } from '@/types'
+import { PixModal } from '@/components/financial/PixModal'
+import type { PixParams } from '@/lib/pix'
+// generatePixCode is used only inside PixModal; here we just pass params
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -49,6 +52,26 @@ export function FinancialAdmin() {
   const [activeTab, setActiveTab] = React.useState('lancamentos')
   const [selectedRepasse, setSelectedRepasse] = React.useState<RepasseLocacao | null>(null)
   const [extratoModalOpen, setExtratoModalOpen] = React.useState(false)
+
+  const [companyPixKey, setCompanyPixKey] = React.useState('')
+  const [companyCity, setCompanyCity] = React.useState('')
+  const [pixModal, setPixModal] = React.useState<{ open: boolean; params: PixParams; title?: string; onConfirmPaid?: () => void }>({
+    open: false,
+    params: { key: '', merchantName: '', merchantCity: '' },
+  })
+
+  React.useEffect(() => {
+    async function loadCompanyPix() {
+      if (!organization?.id) return
+      const [{ data: cs }, { data: org }] = await Promise.all([
+        supabase.from('company_settings').select('pix_key').eq('org_id', organization.id).maybeSingle(),
+        supabase.from('organizations').select('address_city').eq('id', organization.id).maybeSingle(),
+      ])
+      if (cs?.pix_key) setCompanyPixKey(cs.pix_key)
+      if (org?.address_city) setCompanyCity(org.address_city)
+    }
+    loadCompanyPix()
+  }, [organization?.id])
 
   // Calculate stats for payments tab
   const stats = React.useMemo(() => {
@@ -455,10 +478,33 @@ export function FinancialAdmin() {
                 dueDate: item.due_date,
                 propertyTitle: item.property?.title,
                 agencyName: organization?.name,
+                pixKey: companyPixKey || undefined,
               })
 
               return (
                 <div className="flex items-center gap-1">
+                  {item.status !== 'pago' && companyPixKey && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setPixModal({
+                        open: true,
+                        title: 'PIX — Cobrança ao Inquilino',
+                        params: {
+                          key: companyPixKey,
+                          merchantName: organization?.name || 'Imobiliaria',
+                          merchantCity: companyCity || 'Brasil',
+                          amount: Number(item.amount) || 0,
+                          description: item.description || 'Aluguel',
+                        },
+                        onConfirmPaid: () => handleMarkAsPaid(item),
+                      })}
+                      className="text-primary hover:bg-primary/10"
+                      title="Gerar PIX Copia e Cola"
+                    >
+                      <QrCode className="h-4 w-4" />
+                    </Button>
+                  )}
                   <a
                     href={waUrl}
                     target="_blank"
@@ -657,19 +703,48 @@ export function FinancialAdmin() {
                             )}
                           </td>
                           <td className="py-2 px-3 text-right">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSelectedRepasse(r)
-                                setExtratoModalOpen(true)
-                              }}
-                              className="h-7 text-xs gap-1 border-[#AD7B3B]/40 hover:bg-[#AD7B3B]/10 text-[#AD7B3B]"
-                              title="Gerar Extrato / Prestação de Contas em PDF para o Proprietário"
-                            >
-                              <FileText className="w-3.5 h-3.5" />
-                              <span>Extrato PDF</span>
-                            </Button>
+                            <div className="flex items-center justify-end gap-1">
+                              {(() => {
+                                const prop = properties?.find(p => p.id === r.termos[0]?.property_id)
+                                const owner = profiles?.find(p => p.id === prop?.owner_id)
+                                const ownerPix = (owner as any)?.pix_key as string | undefined
+                                return ownerPix ? (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setPixModal({
+                                      open: true,
+                                      title: 'PIX — Repasse ao Proprietário',
+                                      params: {
+                                        key: ownerPix,
+                                        merchantName: owner?.full_name || 'Proprietario',
+                                        merchantCity: companyCity || 'Brasil',
+                                        amount: r.liquido,
+                                        description: 'Repasse locacao',
+                                      },
+                                    })}
+                                    className="h-7 text-xs gap-1 border-primary/40 hover:bg-primary/10 text-primary"
+                                    title="Gerar PIX Copia e Cola para Repasse"
+                                  >
+                                    <QrCode className="w-3.5 h-3.5" />
+                                    <span>PIX</span>
+                                  </Button>
+                                ) : null
+                              })()}
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedRepasse(r)
+                                  setExtratoModalOpen(true)
+                                }}
+                                className="h-7 text-xs gap-1 border-[#AD7B3B]/40 hover:bg-[#AD7B3B]/10 text-[#AD7B3B]"
+                                title="Gerar Extrato / Prestação de Contas em PDF para o Proprietário"
+                              >
+                                <FileText className="w-3.5 h-3.5" />
+                                <span>Extrato PDF</span>
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -800,6 +875,14 @@ export function FinancialAdmin() {
           periodoStr={`${new Date(periodoRepasse.inicio).toLocaleDateString('pt-BR')} até ${new Date(periodoRepasse.fim).toLocaleDateString('pt-BR')}`}
         />
       )}
+
+      <PixModal
+        open={pixModal.open}
+        onClose={() => setPixModal(prev => ({ ...prev, open: false }))}
+        params={pixModal.params}
+        title={pixModal.title}
+        onConfirmPaid={pixModal.onConfirmPaid}
+      />
     </div>
   )
 }

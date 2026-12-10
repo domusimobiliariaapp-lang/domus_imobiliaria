@@ -143,13 +143,6 @@ export function AdministrativeAdmin() {
         return
       }
 
-      if (typeof window !== 'undefined') {
-        const savedPix = localStorage.getItem(`domus_pix_key_${orgId}`)
-        if (savedPix) setPixKey(savedPix)
-        const savedType = localStorage.getItem(`domus_pix_type_${orgId}`)
-        if (savedType) setPixType(savedType)
-      }
-
       const { data, error } = await supabase
         .from('company_settings')
         .select('*')
@@ -169,6 +162,7 @@ export function AdministrativeAdmin() {
       // maybeSingle devolve null quando a linha não existe ainda (imobiliária
       // recém-criada). O formulário abre com os valores padrão do estado.
       setSettings(data)
+      if (data?.pix_key) setPixKey(data.pix_key)
 
       // A ficha de contato e o endereço vivem em organizations. Uma falha aqui
       // não impede editar as configurações: o save grava company_settings
@@ -305,6 +299,7 @@ export function AdministrativeAdmin() {
       admin_fee_percent: Number(settings.admin_fee_percent),
       default_reajuste_index: settings.default_reajuste_index,
       renewal_alert_days: Number(settings.renewal_alert_days),
+      pix_key: pixKey || null,
       updated_at: new Date().toISOString(),
     }
 
@@ -371,13 +366,6 @@ export function AdministrativeAdmin() {
       })
       setSaving(false)
       return
-    }
-
-    // Salva a chave PIX da imobiliária
-    if (typeof window !== 'undefined' && orgId) {
-      localStorage.setItem(`domus_pix_key_${orgId}`, pixKey)
-      localStorage.setItem(`domus_pix_type_${orgId}`, pixType)
-      localStorage.setItem(`domus_onboarding_pix_${orgId}`, 'true')
     }
 
     // O menu lê organizations.name via useAuth. Sem este refresh, o topo
