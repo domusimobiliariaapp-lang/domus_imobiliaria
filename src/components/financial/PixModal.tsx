@@ -3,21 +3,19 @@ import { Copy, Check, QrCode, X, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { generatePixCode, pixQrCodeUrl, type PixParams } from '@/lib/pix'
 import { formatBRL } from '@/lib/repasse'
-import { useR2Upload } from '@/hooks/useR2Upload'
 
 interface PixModalProps {
   open: boolean
   onClose: () => void
   params: PixParams
   title?: string
-  onConfirmPaid?: (comprovavanteUrl?: string) => void | Promise<void>
+  onConfirmPaid?: (file?: File) => void | Promise<void>
 }
 
 export function PixModal({ open, onClose, params, title, onConfirmPaid }: PixModalProps) {
   const [copied, setCopied] = React.useState(false)
   const [comprovavanteFile, setComprovavanteFile] = React.useState<File | null>(null)
   const [confirming, setConfirming] = React.useState(false)
-  const { uploadFile, uploading } = useR2Upload()
 
   React.useEffect(() => {
     if (!open) {
@@ -44,12 +42,7 @@ export function PixModal({ open, onClose, params, title, onConfirmPaid }: PixMod
     if (!onConfirmPaid) return
     setConfirming(true)
     try {
-      let url: string | undefined
-      if (comprovavanteFile) {
-        const result = await uploadFile(comprovavanteFile, 'comprovantes')
-        url = result?.url
-      }
-      await onConfirmPaid(url)
+      await onConfirmPaid(comprovavanteFile ?? undefined)
       onClose()
     } finally {
       setConfirming(false)
@@ -120,9 +113,9 @@ export function PixModal({ open, onClose, params, title, onConfirmPaid }: PixMod
 
             {/* Comprovante upload */}
             <div className="space-y-1">
-              <label className="text-xs text-muted-foreground block">
+              <span className="text-xs text-muted-foreground block">
                 Comprovante (opcional — imagem ou PDF)
-              </label>
+              </span>
               <label className="flex items-center gap-2 cursor-pointer rounded-md border border-dashed border-border hover:border-primary/50 px-3 py-2 text-xs text-muted-foreground hover:text-primary transition-colors">
                 <Upload className="h-4 w-4 shrink-0" />
                 <span className="truncate">
@@ -140,9 +133,9 @@ export function PixModal({ open, onClose, params, title, onConfirmPaid }: PixMod
             <Button
               className="w-full"
               onClick={handleConfirm}
-              disabled={confirming || uploading}
+              disabled={confirming}
             >
-              {(confirming || uploading) ? (
+              {confirming ? (
                 <>
                   <svg className="animate-spin -ml-1 mr-2 h-4 w-4" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />

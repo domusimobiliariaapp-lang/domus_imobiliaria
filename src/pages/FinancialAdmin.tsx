@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { DollarSign, AlertCircle, TrendingUp, TrendingDown, Clock, FileText, Calculator, Wallet, PieChart, MessageSquare, QrCode } from 'lucide-react'
 import { usePayments, useProperties, useLeases, useSales, useProfiles, useUpdateEntity } from '@/hooks/useSupabase'
+import { useR2Upload } from '@/hooks/useR2Upload'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { Payment, Lease, Profile } from '@/types'
@@ -56,20 +57,11 @@ export function FinancialAdmin() {
   const [companyPixKey, setCompanyPixKey] = React.useState('')
   const [companyPixNome, setCompanyPixNome] = React.useState('')
   const [companyPixCidade, setCompanyPixCidade] = React.useState('')
-  const [pixModal, setPixModal] = React.useState<{ open: boolean; params: PixParams; title?: string; onConfirmPaid?: (comprovavanteUrl?: string) => void | Promise<void> }>({
+  const [pixModal, setPixModal] = React.useState<{ open: boolean; params: PixParams; title?: string; onConfirmPaid?: (file?: File) => void | Promise<void> }>({
     open: false,
     params: { key: '', merchantName: '', merchantCity: '' },
   })
 
-  const handleMarkRepassePago = React.useCallback(async (leaseId: string, _comprovavanteUrl?: string) => {
-    const { error: updateError } = await supabase
-      .from('fee_terms')
-      .update({ repasse_paid_at: new Date().toISOString() })
-      .eq('lease_id', leaseId)
-      .is('repasse_paid_at', null)
-    if (updateError) throw updateError
-    await buscarRepasse()
-  }, [buscarRepasse])
 
   React.useEffect(() => {
     async function loadCompanyPix() {
@@ -258,6 +250,21 @@ export function FinancialAdmin() {
   React.useEffect(() => {
     buscarRepasse()
   }, [buscarRepasse])
+
+  const { uploadFile } = useR2Upload()
+
+  const handleMarkRepassePago = React.useCallback(async (leaseId: string, file?: File) => {
+    if (file) {
+      await uploadFile(file, 'comprovantes')
+    }
+    const { error: updateError } = await supabase
+      .from('fee_terms')
+      .update({ repasse_paid_at: new Date().toISOString() })
+      .eq('lease_id', leaseId)
+      .is('repasse_paid_at', null)
+    if (updateError) throw updateError
+    await buscarRepasse()
+  }, [buscarRepasse, uploadFile])
 
   // ============================================================
   // PAGAMENTOS TAB LOGIC
@@ -516,7 +523,7 @@ export function FinancialAdmin() {
                           amount: Number(item.amount) || 0,
                           description: item.description || 'Aluguel',
                         },
-                        onConfirmPaid: () => handleMarkAsPaid(item),
+                        onConfirmPaid: (_file?: File) => handleMarkAsPaid(item),
                       })}
                       className="text-primary hover:bg-primary/10"
                       title="Gerar PIX Copia e Cola"
@@ -749,7 +756,7 @@ export function FinancialAdmin() {
                                           amount: r.liquido,
                                           description: 'Repasse locacao',
                                         },
-                                        onConfirmPaid: (comprovavanteUrl) => handleMarkRepassePago(leaseId!, comprovavanteUrl),
+                                        onConfirmPaid: (file) => handleMarkRepassePago(leaseId!, file),
                                       })}
                                       className="h-7 text-xs gap-1 border-primary/40 hover:bg-primary/10 text-primary"
                                       title="Repassar via PIX"
