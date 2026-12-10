@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Printer,
 } from 'lucide-react'
+import { printElement } from '@/lib/printUtils'
 import { useLeases, useProperties, useProfiles } from '@/hooks/useSupabase'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
@@ -275,7 +276,7 @@ export function PortalLeases() {
           </DialogHeader>
 
           {minuta && (
-            <div className="flex-1 overflow-y-auto space-y-4 pr-1 my-2">
+            <div id="portal-contract-print-area" className="flex-1 overflow-y-auto space-y-4 pr-1 my-2">
               {/* Box de Signatários */}
               <div className="bg-muted/40 p-3 rounded-md border text-xs">
                 <span className="font-semibold text-primary block mb-2">Partes e Signatários:</span>
@@ -304,7 +305,7 @@ export function PortalLeases() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => window.print()}
+              onClick={() => printElement(document.getElementById('portal-contract-print-area'), 'Contrato de Locação')}
               className="gap-1.5 text-xs"
             >
               <Printer className="h-3.5 w-3.5" />

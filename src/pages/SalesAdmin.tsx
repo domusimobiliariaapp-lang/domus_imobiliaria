@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Briefcase, AlertCircle, Printer } from 'lucide-react'
+import { printElement } from '@/lib/printUtils'
 import { useSales, useCreateEntity, useUpdateEntity, useDeleteEntity, useProperties, useProfiles } from '@/hooks/useSupabase'
 import { formatCurrencyInput, parseCurrencyInput } from '@/lib/inputMasks'
 import type { Sale, Property } from '@/types'
@@ -340,7 +341,7 @@ function SalesReportView() {
     return ms && msearch
   })
 
-  const handlePrint = () => window.print()
+  const handlePrint = () => printElement(document.getElementById('sales-report-area'), 'Relatório de Vendas')
 
   if (error) {
     return (
@@ -352,7 +353,7 @@ function SalesReportView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div id="sales-report-area" className="space-y-6">
       {/* Print header - visible only when printing */}
       <div className="print-header">
         <h1 className="text-2xl font-serif font-medium">Relatório de Vendas</h1>

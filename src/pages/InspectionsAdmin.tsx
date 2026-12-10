@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { usePropertyInspections, useProperties, useLeases, useCreateEntity, useUpdateEntity } from '@/hooks/useSupabase'
 import { useR2Upload } from '@/hooks/useR2Upload'
+import { printElement } from '@/lib/printUtils'
 import { supabase } from '@/integrations/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -298,7 +299,7 @@ export function InspectionsAdmin() {
           </DialogHeader>
 
           {selectedInspection && selectedProperty && (
-            <div className="space-y-6 pt-3">
+            <div id="inspection-report" className="space-y-6 pt-3">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-muted/30 p-3 rounded text-xs border">
                 <div>
                   <span className="text-muted-foreground block">Tipo:</span>
@@ -365,7 +366,7 @@ export function InspectionsAdmin() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => window.print()}
+                  onClick={() => printElement(document.getElementById('inspection-report'), 'Laudo de Vistoria')}
                   className="gap-1.5 text-xs"
                 >
                   <Printer className="h-3.5 w-3.5" />

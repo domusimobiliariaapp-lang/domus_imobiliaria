@@ -8,6 +8,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Printer, MessageCircle, FileText } from 'lucide-react'
 import { formatBRL, type RepasseLocacao } from '@/lib/repasse'
+import { printElement } from '@/lib/printUtils'
 import type { Organization, Property, Profile } from '@/types'
 
 interface ExtratoProprietarioModalProps {
@@ -49,7 +50,7 @@ export function ExtratoProprietarioModal({
     .join(', ')
 
   const handlePrint = () => {
-    window.print()
+    printElement(document.getElementById('extrato-content'), 'Extrato do Proprietário')
   }
 
   const handleSendWhatsApp = () => {

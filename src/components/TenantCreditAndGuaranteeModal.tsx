@@ -24,6 +24,7 @@ import {
   User,
 } from 'lucide-react'
 import { formatBRL } from '@/lib/repasse'
+import { printElement } from '@/lib/printUtils'
 import { formatCurrencyInput, parseCurrencyInput } from '@/lib/inputMasks'
 import type { Lease, Property, Profile } from '@/types'
 
@@ -137,7 +138,7 @@ export function TenantCreditAndGuaranteeModal({
   }, [totalPackage, rentPrice])
 
   const handlePrint = () => {
-    window.print()
+    printElement(document.getElementById('tenant-credit-print-area'), 'Análise de Crédito')
   }
 
   const handleCopyWhatsApp = async () => {
@@ -196,7 +197,7 @@ Dúvidas? Estamos à disposição!`.trim()
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 pt-2">
+        <div id="tenant-credit-print-area" className="space-y-6 pt-2">
           {/* Form Grid: Inquilino e Encargos */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-muted/30 border border-border rounded-xl">
             {/* Coluna 1: Dados do Pretendente */}

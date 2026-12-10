@@ -1,5 +1,6 @@
 import { CRUDPage } from '@/components/CRUDPage'
 import { Home, AlertCircle, Share2, Edit2, Trash2, Printer, Globe, FileSpreadsheet, Download } from 'lucide-react'
+import { printElement } from '@/lib/printUtils'
 import { useProperties, useCreateEntity, useUpdateEntity, useDeleteEntity } from '@/hooks/useSupabase'
 import { useAuth } from '@/hooks/useAuth'
 import type { Property } from '@/types'
@@ -368,7 +369,7 @@ function PropertiesReportView() {
     return ms && mt && msearch
   })
 
-  const handlePrint = () => window.print()
+  const handlePrint = () => printElement(document.getElementById('properties-report-area'), 'Relatório de Imóveis')
 
   if (error) {
     return (
@@ -380,7 +381,7 @@ function PropertiesReportView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div id="properties-report-area" className="space-y-6">
       {/* Print header - visible only when printing */}
       <div className="print-header">
         <h1 className="text-2xl font-serif font-medium">Relatório de Imóveis</h1>

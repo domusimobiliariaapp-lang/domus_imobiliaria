@@ -25,6 +25,7 @@ import {
 import { supabase } from '@/integrations/supabase/client'
 import { usePayments, useSales } from '@/hooks/useSupabase'
 import { formatBRL } from '@/lib/repasse'
+import { printElement } from '@/lib/printUtils'
 
 interface DreMonthSummary {
   mesAno: string
@@ -190,11 +191,11 @@ export function DreGerencialTab() {
     totaisAno.receitaLiquida > 0 ? (totaisAno.lucroLiquido / totaisAno.receitaLiquida) * 100 : 0
 
   const handlePrint = () => {
-    window.print()
+    printElement(document.getElementById('dre-print-area'), 'DRE Gerencial')
   }
 
   return (
-    <div className="space-y-6">
+    <div id="dre-print-area" className="space-y-6">
       {/* Cabeçalho da DRE */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
         <div>

@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { FileText, AlertCircle, ScrollText, Printer, Send, CheckCircle2, FileSignature, Calculator, Download, TrendingUp } from 'lucide-react'
+import { printElement } from '@/lib/printUtils'
 import { ReajusteDialog } from '@/components/ReajusteDialog'
 import { useLeases, useCreateEntity, useUpdateEntity, useDeleteEntity, useProperties, useProfiles } from '@/hooks/useSupabase'
 import { useAuth } from '@/hooks/useAuth'
@@ -725,7 +726,7 @@ export function ContractsAdmin() {
         </DialogHeader>
 
         {generatedContract && (
-          <div className="flex-1 overflow-y-auto space-y-4 pr-1 my-2">
+          <div id="contract-print-area" className="flex-1 overflow-y-auto space-y-4 pr-1 my-2">
             {/* Signatários */}
             <div className="bg-muted/40 p-3 rounded-md border text-xs">
               <span className="font-semibold text-primary block mb-2">Signatários Vinculados:</span>
@@ -754,7 +755,7 @@ export function ContractsAdmin() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => window.print()}
+            onClick={() => printElement(document.getElementById('contract-print-area'), 'Contrato')}
             className="gap-1.5 text-xs"
           >
             <Printer className="h-3.5 w-3.5" />
