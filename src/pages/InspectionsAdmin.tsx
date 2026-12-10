@@ -158,6 +158,7 @@ export function InspectionsAdmin() {
         const { error: itemsError } = await supabase.from('inspection_items').insert(itemsPayload)
         if (itemsError) {
           console.error('Erro ao inserir itens da vistoria:', itemsError)
+          addToast(`Erro ao salvar itens da vistoria: ${itemsError.message}`, 'error')
         }
       }
 
@@ -246,7 +247,7 @@ export function InspectionsAdmin() {
                 </Badge>
                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
-                  {new Date(insp.inspection_date).toLocaleDateString('pt-BR')}
+                  {new Date(insp.inspection_date + 'T00:00:00').toLocaleDateString('pt-BR')}
                 </span>
               </div>
 
@@ -307,7 +308,7 @@ export function InspectionsAdmin() {
                 </div>
                 <div>
                   <span className="text-muted-foreground block">Data:</span>
-                  <strong>{new Date(selectedInspection.inspection_date).toLocaleDateString('pt-BR')}</strong>
+                  <strong>{new Date(selectedInspection.inspection_date + 'T00:00:00').toLocaleDateString('pt-BR')}</strong>
                 </div>
                 <div>
                   <span className="text-muted-foreground block">Status:</span>
@@ -551,9 +552,11 @@ export function InspectionsAdmin() {
                                 if (!file) return
                                 try {
                                   const result = await uploadFile(file, 'images')
-                                  const copy = [...checklistItems]
-                                  copy[index].photoUrl = result.url
-                                  setChecklistItems(copy)
+                                  setChecklistItems(prev => {
+                                    const copy = [...prev]
+                                    copy[index] = { ...copy[index], photoUrl: result.url }
+                                    return copy
+                                  })
                                 } catch (err) {
                                   addToast(`Erro no upload: ${(err as Error).message}`, 'error')
                                 }
