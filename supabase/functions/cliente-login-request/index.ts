@@ -143,12 +143,18 @@ serve(async (req) => {
       .limit(2)
 
     if (profileError || !profiles || profiles.length === 0) {
+      // Busca debug: so por CPF para ver o que o banco tem
+      const { data: debugProfile } = await supabaseAdmin
+        .from('profiles')
+        .select('id, role, org_id, cpf_cnpj_limpo, telefone_e164')
+        .eq('cpf_cnpj_limpo', cpfCnpjLimpo)
+        .maybeSingle()
+
       console.error('cliente-login: perfil nao encontrado', {
-        orgId: org.id,
-        orgSlug: slug,
-        cpfCnpjLimpo,
-        telefoneE164,
-        profileError: profileError?.message,
+        buscado: { orgId: org.id, cpfCnpjLimpo, telefoneE164 },
+        encontradoNoBanco: debugProfile
+          ? { orgId: debugProfile.org_id, role: debugProfile.role, telefoneE164NoBanco: debugProfile.telefone_e164 }
+          : 'NENHUM PERFIL COM ESSE CPF',
       })
       return new Response(JSON.stringify({ error: 'CPF/CNPJ ou celular não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
         status: 404,
