@@ -123,6 +123,7 @@ export function PropertiesAdmin() {
       other_fees: Number(data.other_fees) || 0,
     })
     if (result.error) throw result.error
+    window.dispatchEvent(new CustomEvent('domus:plan-updated'))
     return result.data
   }
 
@@ -161,6 +162,7 @@ export function PropertiesAdmin() {
     try {
       await handleDelete(property.id)
       addToast('Imóvel excluído com sucesso!', 'success')
+      window.dispatchEvent(new CustomEvent('domus:plan-updated'))
       await refetch()
       setListVersion(version => version + 1)
     } catch (error) {
