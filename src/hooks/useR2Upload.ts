@@ -7,7 +7,7 @@ export interface UploadResult {
   path: string
 }
 
-async function invokeR2(body: Record<string, unknown>) {
+async function invokeR2Json(body: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke('domus-r2-upload', { body })
   if (error) {
     let message = error.message
@@ -19,6 +19,23 @@ async function invokeR2(body: Record<string, unknown>) {
   }
   if (data?.error) throw new Error(data.error)
   return data
+}
+
+async function invokeR2Upload(file: File, folder: string) {
+  const form = new FormData()
+  form.append('file', file)
+  form.append('folder', folder)
+  const { data, error } = await supabase.functions.invoke('domus-r2-upload', { body: form })
+  if (error) {
+    let message = error.message
+    if (error.context instanceof Response) {
+      const details = await error.context.json().catch(() => null)
+      message = details?.error || message
+    }
+    throw new Error(message)
+  }
+  if (data?.error) throw new Error(data.error)
+  return data as { key: string; publicUrl: string }
 }
 
 export function useR2Upload() {
@@ -33,25 +50,20 @@ export function useR2Upload() {
         webp: 'image/webp', mp4: 'video/mp4', mov: 'video/quicktime',
         doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       }
-      const fileType = file.type || fallbackTypes[file.name.split('.').pop()?.toLowerCase() || ''] || 'application/octet-stream'
-      const data = await invokeR2({ fileName: file.name, fileType, fileSize: file.size, folder })
-      if (!data?.uploadUrl || !data?.key || !data?.publicUrl) throw new Error('Resposta inválida da função de upload R2.')
-      let response: Response
-      try {
-        response = await fetch(data.uploadUrl, { method: 'PUT', headers: { 'Content-Type': fileType }, body: file })
-      } catch {
-        throw new Error('Não foi possível conectar ao R2. Verifique a conexão e o CORS do bucket.')
-      }
-      if (!response.ok) throw new Error(`Falha no upload para o R2 (HTTP ${response.status}). Verifique as credenciais e permissões do bucket.`)
+      const ext = file.name.split('.').pop()?.toLowerCase() || ''
+      const fileType = file.type || fallbackTypes[ext] || 'application/octet-stream'
+      const typedFile = fileType !== file.type ? new File([file], file.name, { type: fileType }) : file
+      const result = await invokeR2Upload(typedFile, folder)
+      if (!result?.key || !result?.publicUrl) throw new Error('Resposta inválida da função de upload R2.')
       addToast('Arquivo enviado com sucesso!', 'success')
-      return { url: data.publicUrl, path: data.key }
+      return { url: result.publicUrl, path: result.key }
     } finally {
       setPending(count => count - 1)
     }
   }, [addToast])
 
   const deleteFile = useCallback(async (path: string): Promise<void> => {
-    await invokeR2({ action: 'delete', key: path })
+    await invokeR2Json({ action: 'delete', key: path })
   }, [])
 
   const uploadImages = useCallback(async (files: File[]): Promise<string[]> => {

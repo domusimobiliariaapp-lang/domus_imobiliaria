@@ -42,12 +42,40 @@ Deno.serve(async (req) => {
       secretAccessKey: Deno.env.get('R2_SECRET_ACCESS_KEY')!,
       region: 'auto', service: 's3',
     })
+    const endpoint = `https://${Deno.env.get('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com/${Deno.env.get('R2_BUCKET_NAME')}`
+    const contentType = req.headers.get('content-type') || ''
+
+    // ── Upload server-side via FormData (elimina CORS browser→R2) ──────────
+    if (contentType.includes('multipart/form-data')) {
+      let formData: FormData
+      try { formData = await req.formData() } catch { return json({ error: 'FormData inválido.' }, 400) }
+      const fileField = formData.get('file')
+      if (!(fileField instanceof File)) return json({ error: 'Campo "file" ausente ou inválido.' }, 400)
+      const folder = (formData.get('folder') as string) || 'documents'
+      if (!['images', 'videos', 'documents'].includes(folder)) return json({ error: 'Pasta inválida.' }, 400)
+      const fileType = fileField.type || 'application/octet-stream'
+      const types: Record<string, string[]> = {
+        images: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic', 'image/heif'],
+        videos: ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo'],
+        documents: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'],
+      }
+      if (!types[folder]?.includes(fileType)) return json({ error: 'Tipo de arquivo não permitido para esta pasta.' }, 400)
+      const limit = (folder === 'videos' ? 50 : 10) * 1024 * 1024
+      if (fileField.size <= 0 || fileField.size > limit) return json({ error: `O arquivo deve ter entre 1 byte e ${limit / 1024 / 1024} MB.` }, 400)
+      const key = `${orgPrefix}${folder}/${crypto.randomUUID()}-${fileField.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`
+      const buffer = await fileField.arrayBuffer()
+      const r2res = await aws.fetch(`${endpoint}/${key}`, {
+        method: 'PUT', headers: { 'Content-Type': fileType }, body: buffer,
+      })
+      if (!r2res.ok) return json({ error: `Falha no upload para o R2 (HTTP ${r2res.status}).` }, 502)
+      return json({ key, publicUrl: `${publicBase.href.replace(/\/$/, '')}/${key}` })
+    }
+
+    // ── Operações JSON (delete) ─────────────────────────────────────────────
     let body
     try { body = await req.json() } catch { return json({ error: 'JSON inválido.' }, 400) }
     if (!body || typeof body !== 'object') return json({ error: 'Requisição inválida.' }, 400)
-    const { action = 'upload', fileName, fileType, folder = 'documents', fileSize } = body
-    const endpoint = `https://${Deno.env.get('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com/${Deno.env.get('R2_BUCKET_NAME')}`
-    if (action === 'delete') {
+    if (body.action === 'delete') {
       const key = body.key
       if (typeof key !== 'string' || !key.startsWith(orgPrefix)) {
         return json({ error: 'Arquivo não pertence à sua imobiliária.' }, 403)
@@ -60,25 +88,7 @@ Deno.serve(async (req) => {
       if (!response.ok) return json({ error: `Não foi possível excluir do R2 (HTTP ${response.status}).` }, 502)
       return json({ success: true })
     }
-    if (action !== 'upload' || !['images', 'videos', 'documents'].includes(folder) || typeof fileName !== 'string' || !fileName.trim() || fileName.length > 255) {
-      return json({ error: 'Nome, pasta ou operação inválidos.' }, 400)
-    }
-    const types: Record<string, string[]> = {
-      images: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic', 'image/heif'],
-      videos: ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo'],
-      documents: ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'],
-    }
-    if (!types[folder].includes(fileType)) return json({ error: 'Tipo de arquivo não permitido para esta pasta.' }, 400)
-    const limit = (folder === 'videos' ? 50 : 10) * 1024 * 1024
-    if (!Number.isSafeInteger(fileSize) || fileSize <= 0 || fileSize > limit) return json({ error: `O arquivo deve ter entre 1 byte e ${limit / 1024 / 1024} MB.` }, 400)
-    const key = `${orgPrefix}${folder}/${crypto.randomUUID()}-${fileName.replace(/[^a-zA-Z0-9.-]/g, '_')}`
-    const url = new URL(`${endpoint}/${key}`)
-    url.searchParams.set('X-Amz-Expires', '300')
-    const signed = await aws.sign(url, {
-      method: 'PUT', headers: { 'Content-Type': fileType },
-      aws: { signQuery: true, allHeaders: true },
-    })
-    return json({ uploadUrl: signed.url, key, publicUrl: `${publicBase.href.replace(/\/$/, '')}/${key}` })
+    return json({ error: 'Operação inválida.' }, 400)
   } catch (error) {
     console.error('Falha na integração R2:', error instanceof Error ? error.name : 'Erro desconhecido')
     return json({ error: 'Falha na integração R2. Verifique a configuração da função.' }, 500)
