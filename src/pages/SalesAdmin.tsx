@@ -38,7 +38,7 @@ export function SalesAdmin() {
 
   const availableProperties = (properties || []).filter(p => p.status !== 'vendido')
   const buyers = (profiles || []).filter(p => p.role === 'cliente')
-  const sellers = (profiles || []).filter(p => p.role === 'cliente')
+  const sellers = (profiles || []).filter(p => ['admin', 'corretor', 'financeiro', 'juridico'].includes(p.role))
 
   const columns: Array<{ key: string; header: string; render: (s: Sale & { property?: Property }) => React.ReactNode }> = [
     {

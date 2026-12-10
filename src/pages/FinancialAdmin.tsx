@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { DollarSign, AlertCircle, TrendingUp, TrendingDown, Clock, FileText, Calculator, Wallet, PieChart, MessageSquare } from 'lucide-react'
-import { usePayments, useProperties, useLeases, useSales, useProfiles } from '@/hooks/useSupabase'
+import { usePayments, useProperties, useLeases, useSales, useProfiles, useUpdateEntity } from '@/hooks/useSupabase'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/integrations/supabase/client'
 import type { Payment, Lease, Profile } from '@/types'
@@ -40,6 +40,7 @@ const FILTER_STATUS = PAYMENT_STATUSES
 
 export function FinancialAdmin() {
   const { organization } = useAuth()
+  const { update } = useUpdateEntity('payments')
   const { data: payments, error, refetch } = usePayments()
   const { data: properties } = useProperties()
   const { data: leases } = useLeases()

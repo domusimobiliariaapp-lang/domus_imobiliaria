@@ -162,7 +162,8 @@ export function InspectionsAdmin() {
       void refetch()
     } catch (err) {
       console.error('Erro ao salvar vistoria:', err)
-      addToast('Erro ao salvar vistoria.', 'error')
+      const msg = err instanceof Error ? err.message : 'Erro desconhecido'
+      addToast(`Erro ao salvar vistoria: ${msg}`, 'error')
     }
   }
 
