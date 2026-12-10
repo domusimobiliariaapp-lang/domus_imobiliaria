@@ -144,7 +144,7 @@ serve(async (req) => {
 
     if (profileError || !profiles || profiles.length === 0) {
       // Mensagem uniforme: não revela se o CPF/telefone existem.
-      return new Response(JSON.stringify({ error: 'Se os dados forem válidos, enviaremos um código. Verifique seu e-mail.' }), {
+      return new Response(JSON.stringify({ error: 'CPF/CNPJ ou celular não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
@@ -153,7 +153,7 @@ serve(async (req) => {
     // Ainda ambíguo dentro da mesma imobiliária: duas contas com o mesmo CPF e
     // telefone. Escolher uma delas enviaria o código para a pessoa errada.
     if (profiles.length > 1) {
-      return new Response(JSON.stringify({ error: 'Se os dados forem válidos, enviaremos um código. Verifique seu e-mail.' }), {
+      return new Response(JSON.stringify({ error: 'CPF/CNPJ ou celular não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
         status: 409,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
