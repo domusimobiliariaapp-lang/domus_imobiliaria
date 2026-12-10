@@ -22,6 +22,16 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'Método não permitido' }, 405)
 
+  // Valida token de webhook (configure em Asaas → Integrações → Webhook → Token de acesso)
+  const webhookToken = Deno.env.get('ASAAS_WEBHOOK_TOKEN')
+  if (webhookToken) {
+    const receivedToken = req.headers.get('asaas-access-token')
+    if (receivedToken !== webhookToken) {
+      console.warn('[Asaas Webhook] Token inválido:', receivedToken?.slice(0, 8))
+      return json({ error: 'Token de webhook inválido.' }, 401)
+    }
+  }
+
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
