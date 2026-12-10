@@ -22,18 +22,22 @@ async function invokeR2Json(body: Record<string, unknown>) {
 }
 
 async function invokeR2Upload(file: File, folder: string) {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session?.access_token) throw new Error('Sessão inválida. Entre novamente.')
   const form = new FormData()
   form.append('file', file)
   form.append('folder', folder)
-  const { data, error } = await supabase.functions.invoke('domus-r2-upload', { body: form })
-  if (error) {
-    let message = error.message
-    if (error.context instanceof Response) {
-      const details = await error.context.json().catch(() => null)
-      message = details?.error || message
-    }
-    throw new Error(message)
-  }
+  const fnUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/domus-r2-upload`
+  const response = await fetch(fnUrl, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${session.access_token}`,
+      'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+    },
+    body: form,
+  })
+  const data = await response.json().catch(() => null)
+  if (!response.ok) throw new Error(data?.error || `Erro na edge function (HTTP ${response.status}).`)
   if (data?.error) throw new Error(data.error)
   return data as { key: string; publicUrl: string }
 }
