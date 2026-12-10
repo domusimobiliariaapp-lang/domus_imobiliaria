@@ -2,21 +2,19 @@ import * as React from 'react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
-  KeyRound, 
-  Smartphone, 
-  FileText, 
-  ArrowRight, 
-  ShieldCheck, 
-  AlertCircle, 
+import {
+  KeyRound,
+  FileText,
+  ArrowRight,
+  ShieldCheck,
+  AlertCircle,
   RefreshCw,
 } from 'lucide-react'
 import { DomusLogo } from '@/components/brand/DomusLogo'
-import { formatCpfCnpj, formatBrazilianPhone, toBrazilianE164 } from '@/lib/inputMasks'
+import { formatCpfCnpj } from '@/lib/inputMasks'
 
 export function LoginPortal() {
   const [cpfCnpj, setCpfCnpj] = useState('')
-  const [phone, setPhone] = useState('')
   const [step, setStep] = useState<'request' | 'sem_email'>('request')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -41,7 +39,6 @@ export function LoginPortal() {
         },
         body: JSON.stringify({
           cpf_cnpj: cpfCnpj,
-          telefone: toBrazilianE164(phone),
           slug: slug,
         }),
       })
@@ -53,7 +50,7 @@ export function LoginPortal() {
           setStep('sem_email')
           setContactMessage(data.message)
         } else {
-          setError(data.message || data.error || 'CPF/CNPJ ou celular não encontrado.')
+          setError(data.message || data.error || 'CPF/CNPJ não encontrado.')
         }
         return
       }
@@ -104,7 +101,7 @@ export function LoginPortal() {
         {/* Footer */}
         <div className="text-xs text-white/50 relative z-10 flex items-center justify-between">
           <span>Portal do Cliente · Domus</span>
-          <span>Acesso por CPF + celular</span>
+          <span>Acesso por CPF/CNPJ</span>
         </div>
 
         {/* Blueprint Illustration */}
@@ -143,7 +140,7 @@ export function LoginPortal() {
 Acesse seu Portal
             </h1>
             <p className="text-xs text-[#5B6D74] dark:text-[#A3A098] mt-1.5 font-medium">
-Identifique-se com seu CPF/CNPJ e celular cadastrado
+Identifique-se com seu CPF ou CNPJ cadastrado
             </p>
           </div>
 
@@ -181,26 +178,6 @@ Identifique-se com seu CPF/CNPJ e celular cadastrado
                     disabled={loading}
                     maxLength={18}
                     inputMode="numeric"
-                    className="w-full bg-transparent text-sm text-[#17323D] dark:text-white placeholder:text-[#8D8A82] dark:placeholder:text-[#6A7F88] focus:outline-none font-medium"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#17323D] dark:text-[#EEECE5] pl-0.5">
-                  Celular / WhatsApp
-                </label>
-                <div className="w-full h-12 rounded-xl bg-[#FAF9F5] dark:bg-[#0E1E24] border-2 border-[#D4D0C8] dark:border-[#2D4A51] flex items-center px-3.5 transition-all focus-within:border-[#AD7B3B] focus-within:bg-white dark:focus-within:bg-[#0E1E24] focus-within:ring-2 focus-within:ring-[#AD7B3B]/30 shadow-xs">
-                  <Smartphone className="w-4 h-4 text-[#AD7B3B] mr-2.5 shrink-0" />
-                  <input
-                    type="tel"
-                    required
-                    placeholder="(00) 00000-0000"
-                    value={phone}
-                    onChange={(e) => setPhone(formatBrazilianPhone(e.target.value))}
-                    disabled={loading}
-                    maxLength={15}
-                    inputMode="tel"
                     className="w-full bg-transparent text-sm text-[#17323D] dark:text-white placeholder:text-[#8D8A82] dark:placeholder:text-[#6A7F88] focus:outline-none font-medium"
                   />
                 </div>

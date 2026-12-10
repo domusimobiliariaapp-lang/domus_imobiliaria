@@ -78,7 +78,7 @@ serve(async (req) => {
     // Admin client for reading configs
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey)
 
-    const { cpf_cnpj, telefone, slug } = await req.json()
+    const { cpf_cnpj, slug } = await req.json()
 
     // Rate limiting por IP e identificador
     const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
@@ -94,8 +94,8 @@ serve(async (req) => {
       })
     }
 
-    if (!cpf_cnpj || !telefone) {
-      return new Response(JSON.stringify({ error: 'CPF/CNPJ e telefone são obrigatórios' }), {
+    if (!cpf_cnpj) {
+      return new Response(JSON.stringify({ error: 'CPF/CNPJ é obrigatório' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
@@ -103,12 +103,6 @@ serve(async (req) => {
 
     // Clean CPF/CNPJ (remove non-digits)
     const cpfCnpjLimpo = cpf_cnpj.replace(/\D/g, '')
-
-    // Clean phone to E.164 format (assuming Brazil +55)
-    let telefoneE164 = telefone.replace(/\D/g, '')
-    if (!telefoneE164.startsWith('55')) {
-      telefoneE164 = '55' + telefoneE164
-    }
 
     // O slug é obrigatório: sem ele, um mesmo CPF/CNPJ cadastrado em duas
     // imobiliárias seria ambíguo e o código cairia na carteira errada.
@@ -132,40 +126,24 @@ serve(async (req) => {
       })
     }
 
-    // Find profile by cpf_cnpj_limpo and telefone_e164 within this organization
+    // Busca perfil por CPF/CNPJ dentro da organização
     const { data: profiles, error: profileError } = await supabaseAdmin
       .from('profiles')
       .select('id, email, full_name')
       .eq('org_id', org.id)
       .eq('cpf_cnpj_limpo', cpfCnpjLimpo)
-      .eq('telefone_e164', telefoneE164)
       .eq('role', 'cliente')
       .limit(2)
 
     if (profileError || !profiles || profiles.length === 0) {
-      // Busca debug: so por CPF para ver o que o banco tem
-      const { data: debugProfile } = await supabaseAdmin
-        .from('profiles')
-        .select('id, role, org_id, cpf_cnpj_limpo, telefone_e164')
-        .eq('cpf_cnpj_limpo', cpfCnpjLimpo)
-        .maybeSingle()
-
-      console.error('cliente-login: perfil nao encontrado', {
-        buscado: { orgId: org.id, cpfCnpjLimpo, telefoneE164 },
-        encontradoNoBanco: debugProfile
-          ? { orgId: debugProfile.org_id, role: debugProfile.role, telefoneE164NoBanco: debugProfile.telefone_e164 }
-          : 'NENHUM PERFIL COM ESSE CPF',
-      })
-      return new Response(JSON.stringify({ error: 'CPF/CNPJ ou celular não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
+      return new Response(JSON.stringify({ error: 'CPF/CNPJ não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    // Ainda ambíguo dentro da mesma imobiliária: duas contas com o mesmo CPF e
-    // telefone. Escolher uma delas enviaria o código para a pessoa errada.
     if (profiles.length > 1) {
-      return new Response(JSON.stringify({ error: 'CPF/CNPJ ou celular não encontrado. Verifique os dados cadastrados e tente novamente.' }), {
+      return new Response(JSON.stringify({ error: 'Mais de um cadastro encontrado para este CPF/CNPJ. Entre em contato com a imobiliária.' }), {
         status: 409,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
