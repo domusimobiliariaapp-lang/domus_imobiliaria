@@ -54,7 +54,8 @@ export function FinancialAdmin() {
   const [extratoModalOpen, setExtratoModalOpen] = React.useState(false)
 
   const [companyPixKey, setCompanyPixKey] = React.useState('')
-  const [companyCity, setCompanyCity] = React.useState('')
+  const [companyPixNome, setCompanyPixNome] = React.useState('')
+  const [companyPixCidade, setCompanyPixCidade] = React.useState('')
   const [pixModal, setPixModal] = React.useState<{ open: boolean; params: PixParams; title?: string; onConfirmPaid?: () => void }>({
     open: false,
     params: { key: '', merchantName: '', merchantCity: '' },
@@ -64,11 +65,12 @@ export function FinancialAdmin() {
     async function loadCompanyPix() {
       if (!organization?.id) return
       const [{ data: cs }, { data: org }] = await Promise.all([
-        supabase.from('company_settings').select('pix_key').eq('org_id', organization.id).maybeSingle(),
-        supabase.from('organizations').select('address_city').eq('id', organization.id).maybeSingle(),
+        supabase.from('company_settings').select('pix_key, pix_nome, pix_cidade').eq('org_id', organization.id).maybeSingle(),
+        supabase.from('organizations').select('name, address_city').eq('id', organization.id).maybeSingle(),
       ])
       if (cs?.pix_key) setCompanyPixKey(cs.pix_key)
-      if (org?.address_city) setCompanyCity(org.address_city)
+      if (cs?.pix_nome) setCompanyPixNome(cs.pix_nome)
+      setCompanyPixCidade(cs?.pix_cidade || org?.address_city || '')
     }
     loadCompanyPix()
   }, [organization?.id])
@@ -492,8 +494,8 @@ export function FinancialAdmin() {
                         title: 'PIX — Cobrança ao Inquilino',
                         params: {
                           key: companyPixKey,
-                          merchantName: organization?.name || 'Imobiliaria',
-                          merchantCity: companyCity || 'Brasil',
+                          merchantName: companyPixNome || organization?.name || 'Imobiliaria',
+                          merchantCity: companyPixCidade || 'Brasil',
                           amount: Number(item.amount) || 0,
                           description: item.description || 'Aluguel',
                         },
@@ -717,8 +719,8 @@ export function FinancialAdmin() {
                                       title: 'PIX — Repasse ao Proprietário',
                                       params: {
                                         key: ownerPix,
-                                        merchantName: owner?.full_name || 'Proprietario',
-                                        merchantCity: companyCity || 'Brasil',
+                                        merchantName: (owner as any)?.pix_nome || owner?.full_name || 'Proprietario',
+                                        merchantCity: (owner as any)?.pix_cidade || companyPixCidade || 'Brasil',
                                         amount: r.liquido,
                                         description: 'Repasse locacao',
                                       },

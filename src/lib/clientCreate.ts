@@ -33,6 +33,8 @@ export interface NovoCliente {
   endereco_city?: string
   endereco_state?: string
   pix_key?: string | null
+  pix_nome?: string | null
+  pix_cidade?: string | null
 }
 
 export async function createClient(input: NovoCliente): Promise<string> {

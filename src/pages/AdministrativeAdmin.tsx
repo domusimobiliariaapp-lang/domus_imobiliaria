@@ -136,6 +136,8 @@ export function AdministrativeAdmin() {
 
   const [pixKey, setPixKey] = useState('')
   const [pixType, setPixType] = useState('cnpj')
+  const [pixNome, setPixNome] = useState('')
+  const [pixCidade, setPixCidade] = useState('')
   const [cepMessage, setCepMessage] = useState<string>('')
   const [lookingUpCep, setLookingUpCep] = useState(false)
   const lastFetchedCep = useRef<string | null>(null)
@@ -175,6 +177,8 @@ export function AdministrativeAdmin() {
         setPixKey(data.pix_key)
         setPixType(detectPixType(data.pix_key))
       }
+      if (data?.pix_nome) setPixNome(data.pix_nome)
+      if (data?.pix_cidade) setPixCidade(data.pix_cidade)
 
       // A ficha de contato e o endereço vivem em organizations. Uma falha aqui
       // não impede editar as configurações: o save grava company_settings
@@ -312,6 +316,8 @@ export function AdministrativeAdmin() {
       default_reajuste_index: settings.default_reajuste_index,
       renewal_alert_days: Number(settings.renewal_alert_days),
       pix_key: pixKey || null,
+      pix_nome: pixNome || null,
+      pix_cidade: pixCidade || null,
       updated_at: new Date().toISOString(),
     }
 
@@ -560,11 +566,30 @@ export function AdministrativeAdmin() {
                   </select>
                 </div>
                 <div className="space-y-1">
+                  <Label>Nome do Recebedor PIX</Label>
+                  <Input
+                    value={pixNome}
+                    onChange={(e) => setPixNome(e.target.value)}
+                    placeholder="Ex: IMOBILIARIA DOMUS (máx 25 caracteres)"
+                    maxLength={25}
+                  />
+                  <p className="text-xs text-muted-foreground">Aparece no BR Code — use letras maiúsculas sem acento.</p>
+                </div>
+                <div className="space-y-1">
                   <Label>Chave PIX da Imobiliária</Label>
                   <Input
                     value={pixKey}
                     onChange={(e) => setPixKey(e.target.value)}
                     placeholder="Ex: financeiro@imobiliaria.com.br"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Cidade PIX</Label>
+                  <Input
+                    value={pixCidade}
+                    onChange={(e) => setPixCidade(e.target.value)}
+                    placeholder="Ex: SAO PAULO (máx 15 caracteres)"
+                    maxLength={15}
                   />
                   <p className="text-xs text-muted-foreground">Usada para cobrança de aluguéis e repasses aos proprietários.</p>
                 </div>

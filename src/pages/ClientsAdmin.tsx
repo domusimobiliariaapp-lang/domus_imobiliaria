@@ -181,6 +181,8 @@ export function ClientsAdmin() {
      endereco_state: data.endereco_state,
      endereco: montarEndereco(data),
      pix_key: (data as Record<string, unknown>).pix_key as string | null ?? null,
+     pix_nome: (data as Record<string, unknown>).pix_nome as string | null ?? null,
+     pix_cidade: (data as Record<string, unknown>).pix_cidade as string | null ?? null,
     })
     return { id } as Client
   }
@@ -426,14 +428,34 @@ export function ClientsAdmin() {
             </div>
 
             {(formData.tipo_relacao === 'locador' || formData.tipo_relacao === 'vendedor') && (
-              <div className="space-y-1">
-                <Label>Chave PIX (para repasse)</Label>
-                <Input
-                  value={(formData as Record<string, unknown>).pix_key as string || ''}
-                  onChange={(e) => setFormData({ ...formData, pix_key: e.target.value } as Partial<Client>)}
-                  placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
-                />
-              </div>
+              <>
+                <div className="space-y-1">
+                  <Label>Nome do Recebedor PIX</Label>
+                  <Input
+                    value={(formData as Record<string, unknown>).pix_nome as string || ''}
+                    onChange={(e) => setFormData({ ...formData, pix_nome: e.target.value } as Partial<Client>)}
+                    placeholder="Ex: JOAO SILVA (máx 25 caracteres)"
+                    maxLength={25}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Chave PIX</Label>
+                  <Input
+                    value={(formData as Record<string, unknown>).pix_key as string || ''}
+                    onChange={(e) => setFormData({ ...formData, pix_key: e.target.value } as Partial<Client>)}
+                    placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label>Cidade PIX</Label>
+                  <Input
+                    value={(formData as Record<string, unknown>).pix_cidade as string || ''}
+                    onChange={(e) => setFormData({ ...formData, pix_cidade: e.target.value } as Partial<Client>)}
+                    placeholder="Ex: SAO PAULO (máx 15 caracteres)"
+                    maxLength={15}
+                  />
+                </div>
+              </>
             )}
 
             <div className="space-y-1 sm:col-span-2">
