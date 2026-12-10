@@ -56,10 +56,20 @@ export function FinancialAdmin() {
   const [companyPixKey, setCompanyPixKey] = React.useState('')
   const [companyPixNome, setCompanyPixNome] = React.useState('')
   const [companyPixCidade, setCompanyPixCidade] = React.useState('')
-  const [pixModal, setPixModal] = React.useState<{ open: boolean; params: PixParams; title?: string; onConfirmPaid?: () => void }>({
+  const [pixModal, setPixModal] = React.useState<{ open: boolean; params: PixParams; title?: string; onConfirmPaid?: (comprovavanteUrl?: string) => void | Promise<void> }>({
     open: false,
     params: { key: '', merchantName: '', merchantCity: '' },
   })
+
+  const handleMarkRepassePago = React.useCallback(async (leaseId: string, _comprovavanteUrl?: string) => {
+    const { error: updateError } = await supabase
+      .from('fee_terms')
+      .update({ repasse_paid_at: new Date().toISOString() })
+      .eq('lease_id', leaseId)
+      .is('repasse_paid_at', null)
+    if (updateError) throw updateError
+    await buscarRepasse()
+  }, [buscarRepasse])
 
   React.useEffect(() => {
     async function loadCompanyPix() {
@@ -717,28 +727,39 @@ export function FinancialAdmin() {
                                 const prop = properties?.find(p => p.id === r.termos[0]?.property_id)
                                 const owner = profiles?.find(p => p.id === prop?.owner_id)
                                 const ownerPix = (owner as any)?.pix_key as string | undefined
-                                return ownerPix ? (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setPixModal({
-                                      open: true,
-                                      title: 'PIX — Repasse ao Proprietário',
-                                      params: {
-                                        key: ownerPix,
-                                        merchantName: (owner as any)?.pix_nome || owner?.full_name || 'Proprietario',
-                                        merchantCity: (owner as any)?.pix_cidade || companyPixCidade || 'Brasil',
-                                        amount: r.liquido,
-                                        description: 'Repasse locacao',
-                                      },
-                                    })}
-                                    className="h-7 text-xs gap-1 border-primary/40 hover:bg-primary/10 text-primary"
-                                    title="Gerar PIX Copia e Cola para Repasse"
-                                  >
-                                    <QrCode className="w-3.5 h-3.5" />
-                                    <span>PIX</span>
-                                  </Button>
-                                ) : null
+                                const jaRepassado = r.termos.some(t => t.repasse_paid_at)
+                                if (r.liquido > 0 && !jaRepassado) {
+                                  if (!ownerPix) return (
+                                    <span className="text-[11px] text-amber-600 max-w-[140px] text-right leading-tight">
+                                      Cadastre a chave PIX do proprietário em Clientes &gt; Editar
+                                    </span>
+                                  )
+                                  const leaseId = r.lease_id || r.termos[0]?.lease_id
+                                  return (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => setPixModal({
+                                        open: true,
+                                        title: 'PIX — Repasse ao Proprietário',
+                                        params: {
+                                          key: ownerPix,
+                                          merchantName: (owner as any)?.pix_nome || owner?.full_name || 'Proprietario',
+                                          merchantCity: (owner as any)?.pix_cidade || companyPixCidade || 'Brasil',
+                                          amount: r.liquido,
+                                          description: 'Repasse locacao',
+                                        },
+                                        onConfirmPaid: (comprovavanteUrl) => handleMarkRepassePago(leaseId!, comprovavanteUrl),
+                                      })}
+                                      className="h-7 text-xs gap-1 border-primary/40 hover:bg-primary/10 text-primary"
+                                      title="Repassar via PIX"
+                                    >
+                                      <QrCode className="w-3.5 h-3.5" />
+                                      <span>Repassar via PIX</span>
+                                    </Button>
+                                  )
+                                }
+                                return null
                               })()}
                               <Button
                                 variant="outline"

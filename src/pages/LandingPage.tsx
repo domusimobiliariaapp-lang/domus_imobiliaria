@@ -17,7 +17,7 @@ import {
   XCircle
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { NumberTicker } from '@/components/ui/NumberTicker'
+
 import { LiveScreenShowcase } from '@/components/landing/LiveScreenShowcase'
 import { PricingTable } from '@/components/landing/PricingTable'
 import { RoiCalculator } from '@/components/landing/RoiCalculator'
@@ -203,30 +203,14 @@ export function LandingPage() {
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.5 }}
-            className="mt-12 max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-3 p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-[#12232B]/80 backdrop-blur-md border border-[#D4D0C8] dark:border-[#2D4A51] shadow-lg text-left"
+            className="mt-12 max-w-2xl mx-auto grid grid-cols-2 gap-3 p-4 sm:p-5 rounded-2xl bg-white/80 dark:bg-[#12232B]/80 backdrop-blur-md border border-[#D4D0C8] dark:border-[#2D4A51] shadow-lg text-left"
           >
-            <div className="p-2 border-r border-[#D4D0C8]/60 dark:border-[#2D4A51]/60 last:border-r-0">
-              <span className="text-[11px] text-muted-foreground block font-medium">Aluguéis Geridos</span>
-              <div className="text-xl sm:text-2xl font-serif font-bold text-[#17323D] dark:text-[#EEECE5] mt-1">
-                <NumberTicker value={14.8} prefix="R$ " suffix="M+" decimals={1} />
-              </div>
-              <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">Zero atrito de repasse</span>
-            </div>
-
-            <div className="p-2 border-r border-[#D4D0C8]/60 dark:border-[#2D4A51]/60 last:border-r-0">
-              <span className="text-[11px] text-muted-foreground block font-medium">Taxa de Adimplência</span>
-              <div className="text-xl sm:text-2xl font-serif font-bold text-[#AD7B3B] mt-1">
-                <NumberTicker value={98.6} suffix="%" decimals={1} />
-              </div>
-              <span className="text-[10px] text-muted-foreground block mt-0.5">cobranças organizadas</span>
-            </div>
-
-            <div className="p-2 border-r border-[#D4D0C8]/60 dark:border-[#2D4A51]/60 last:border-r-0">
+            <div className="p-2 border-r border-[#D4D0C8]/60 dark:border-[#2D4A51]/60">
               <span className="text-[11px] text-muted-foreground block font-medium">Tempo de Repasse</span>
               <div className="text-xl sm:text-2xl font-serif font-bold text-[#17323D] dark:text-[#EEECE5] mt-1">
                 <span>1 clique</span>
               </div>
-              <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">PIX automático por proprietário</span>
+              <span className="text-[10px] text-emerald-600 font-semibold block mt-0.5">Gere o PIX do repasse em 1 clique</span>
             </div>
 
             <div className="p-2">

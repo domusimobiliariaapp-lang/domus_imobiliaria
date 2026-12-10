@@ -65,7 +65,7 @@ export const DOMUS_IMOB_PLANS: PlanItem[] = [
       'Tudo do plano Starter',
       'Até 150 contratos e imóveis ativos na carteira',
       'Portal do Inquilino e Proprietário com login OTP sem senha',
-      'Fechamento e repasses PIX aos proprietários com 1 clique',
+      'Gere o PIX do repasse a cada proprietário em 1 clique',
       'Gestão de cobranças com PIX Copia e Cola',
       'CRM com funil de atendimento e radar de imóveis',
       'Vistorias de entrada e saída com fotos e laudo em PDF',
@@ -220,7 +220,11 @@ export function PricingTable({ onSelectPlan }: PricingTableProps) {
                   </span>
                 </div>
                 <span className="text-xs text-muted-foreground block">
-                  Ou em até 12x de <strong>R$ {lifetimeSettings.price_installments}</strong> no cartão
+                  Ou em 12x de{' '}
+                  <strong>
+                    R$ {lifetimeSettings.price_installments.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </strong>{' '}
+                  somente no cartão de crédito, sem boleto
                 </span>
               </div>
 
@@ -258,7 +262,7 @@ export function PricingTable({ onSelectPlan }: PricingTableProps) {
                   'Gestão de locações, contratos e vendas sem limites',
                   'Portal do Inquilino e Proprietário com código OTP',
                   'Gestão de cobranças com PIX Copia e Cola',
-                  'Fechamento e repasses PIX aos proprietários com extrato',
+                  'Gere o PIX do repasse a cada proprietário, com extrato',
                   'Vistorias fotográficas com geração de laudos em PDF',
                   'CRM imobiliário com radar de clientes e imóveis',
                   '1 ano de infraestrutura em nuvem e suporte técnico VIP inclusos',
